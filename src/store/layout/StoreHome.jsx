@@ -122,6 +122,9 @@ export async function shareProductLink(product, onFeedback) {
   }
 }
 
+const isProductUpdated = (product) =>
+  Boolean(product?.detailsUpdated ?? product?.isUpdated);
+
 const getCategoryValue = (product) =>
   (product?.ProductCategory || product?.category || '').trim();
 
@@ -170,7 +173,6 @@ export default function StoreHome() {
   const navRef = useRef(null);
   const menuRef = useRef(null);
 
-  // Deduplicate subtypes from PRODUCT_TYPES enum
   const navGroups = useMemo(() => {
     const list = Array.isArray(PRODUCT_TYPES) ? PRODUCT_TYPES : [];
     return list
@@ -193,7 +195,8 @@ export default function StoreHome() {
         setError('');
         const res = await getAllProducts();
         if (active) {
-          setProducts(Array.isArray(res?.data) ? res.data : []);
+          const list = Array.isArray(res?.data) ? res.data : [];
+          setProducts(list.filter(isProductUpdated));
           setBrokenImageKeys({});
         }
       } catch (err) {
@@ -213,7 +216,6 @@ export default function StoreHome() {
     };
   }, []);
 
-  // Close open dropdown when clicking outside both nav and portaled menu
   useEffect(() => {
     if (!openMenuType) return;
     const handleOutsideDown = (e) => {
@@ -324,6 +326,8 @@ export default function StoreHome() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
+      if (!isProductUpdated(p)) return false;
+
       const pType = getProductTypeValue(p);
       const pSubType = getProductSubTypeValue(p);
       const pCat = getCategoryValue(p);
@@ -450,7 +454,6 @@ export default function StoreHome() {
       <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
 
       <header className="sticky top-0 z-30 border-b border-amber-900/10 bg-[#FAF7F2]/95 backdrop-blur-md">
-        {/* Top Row: Centered LOGO | Right Google Sign-in + Cart */}
         <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5">
           <div className="hidden lg:block" />
 
@@ -515,7 +518,6 @@ export default function StoreHome() {
           </div>
         </div>
 
-        {/* Single Top Bar: PRODUCT_TYPES (type as heading, subtypes as portaled dropdown list) */}
         <nav
           ref={navRef}
           aria-label="Jewellery Types"
@@ -567,7 +569,6 @@ export default function StoreHome() {
         </nav>
       </header>
 
-      {/* Portaled Subtype Dropdown (avoids overflow clipping on desktop) */}
       {activeDropdownGroup &&
         activeDropdownGroup.subtypes.length > 0 &&
         typeof document !== 'undefined' &&
@@ -630,7 +631,6 @@ export default function StoreHome() {
           </div>
         )}
 
-        {/* Active Type / Subtype Breadcrumb */}
         {selectedType !== 'ALL' && (
           <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
             <button
@@ -663,7 +663,6 @@ export default function StoreHome() {
           </div>
         )}
 
-        {/* Searchbar + Filterbars (Price, Color, Size) */}
         <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3 rounded-2xl border border-amber-900/10 bg-white p-3 sm:p-3.5 shadow-sm">
           <div className="flex items-center gap-2 lg:w-[340px] xl:w-[380px] shrink-0">
             <div className="relative min-w-0 flex-1">
@@ -755,7 +754,6 @@ export default function StoreHome() {
           </div>
         </div>
 
-        {/* Listing Products */}
         {loading ? (
           <div className="rounded-2xl border border-amber-900/10 bg-white shadow-sm">
             <LaxmiLoader
@@ -770,7 +768,7 @@ export default function StoreHome() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-amber-900/10 bg-white p-12 text-center text-sm text-stone-500 shadow-sm">
-            No jewellery pieces match your current filters.
+            No updated jewellery pieces match your current filters.
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
