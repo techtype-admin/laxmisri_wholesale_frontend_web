@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Check,
   ExternalLink,
+  FolderOpen,
   Gem,
   Share2,
   ShoppingBag,
@@ -49,6 +50,19 @@ const DETAIL_STYLES = `
     animation: goldShimmer 3.6s ease-in-out infinite;
   }
 `;
+
+const toSafeExternalUrl = (raw) => {
+  const value = String(raw || '').trim();
+  if (!value) return '';
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+      ? parsed.toString()
+      : '';
+  } catch {
+    return '';
+  }
+};
 
 export default function ProductDetail() {
   const { sku } = useParams();
@@ -164,31 +178,44 @@ export default function ProductDetail() {
     ? product.collections.filter(Boolean)
     : [];
 
+  const catalogLinks = (
+    Array.isArray(product.googledriveCatalogUrl)
+      ? product.googledriveCatalogUrl
+      : product.googledriveCatalogUrl
+      ? [product.googledriveCatalogUrl]
+      : []
+  )
+    .map((raw, i) => ({
+      label: `Catalog ${i + 1}`,
+      url: toSafeExternalUrl(raw),
+    }))
+    .filter((item) => Boolean(item.url));
+
   const videoLinks = [
     ...(Array.isArray(product.instagramVideUrl)
       ? product.instagramVideUrl.map((url, i) => ({
           label: `Instagram Reel ${i + 1}`,
-          url,
+          url: toSafeExternalUrl(url),
         }))
       : []),
     ...(Array.isArray(product.youtubeVideoUrl)
       ? product.youtubeVideoUrl.map((url, i) => ({
           label: `YouTube Video ${i + 1}`,
-          url,
+          url: toSafeExternalUrl(url),
         }))
       : []),
     ...(Array.isArray(product.googledriveVideoUrl)
       ? product.googledriveVideoUrl.map((url, i) => ({
           label: `Drive Preview ${i + 1}`,
-          url,
+          url: toSafeExternalUrl(url),
         }))
       : []),
   ].filter((v) => Boolean(v.url));
 
   const marketLinks = [
-    { label: 'Amazon', url: product.amazonLink },
-    { label: 'Flipkart', url: product.flipkartLink },
-    { label: 'Meesho', url: product.meshoLink },
+    { label: 'Amazon', url: toSafeExternalUrl(product.amazonLink) },
+    { label: 'Flipkart', url: toSafeExternalUrl(product.flipkartLink) },
+    { label: 'Meesho', url: toSafeExternalUrl(product.meshoLink) },
   ].filter((item) => Boolean(item.url));
 
   const handleAddToCart = () => {
@@ -475,6 +502,29 @@ export default function ProductDetail() {
                 </button>
               </div>
 
+              {catalogLinks.length > 0 && (
+                <div className="pt-2">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                    Google Drive Catalog
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {catalogLinks.map((cat) => (
+                      <a
+                        key={`${cat.url}-${cat.label}`}
+                        href={cat.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-amber-700/25 bg-amber-50/70 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                      >
+                        <FolderOpen className="h-3.5 w-3.5 text-amber-700" />
+                        {cat.label}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {videoLinks.length > 0 && (
                 <div className="pt-2">
                   <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
@@ -483,7 +533,7 @@ export default function ProductDetail() {
                   <div className="flex flex-wrap gap-2">
                     {videoLinks.map((vid) => (
                       <a
-                        key={vid.url}
+                        key={`${vid.url}-${vid.label}`}
                         href={vid.url}
                         target="_blank"
                         rel="noreferrer"

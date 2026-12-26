@@ -21,6 +21,7 @@ const INITIAL_FORM = {
   instagramVideUrl: '',
   youtubeVideoUrl: '',
   googledriveVideoUrl: '',
+  googledriveCatalogUrl: '',
 };
 
 export default function EditProductModal({ product, onClose, onUpdated }) {
@@ -110,6 +111,9 @@ export default function EditProductModal({ product, onClose, onUpdated }) {
       googledriveVideoUrl: Array.isArray(product.googledriveVideoUrl)
         ? product.googledriveVideoUrl.join(', ')
         : '',
+      googledriveCatalogUrl: Array.isArray(product.googledriveCatalogUrl)
+        ? product.googledriveCatalogUrl.join(', ')
+        : product.googledriveCatalogUrl || '',
     });
 
     const initialExisting = Array.isArray(product.images)
@@ -240,6 +244,7 @@ export default function EditProductModal({ product, onClose, onUpdated }) {
         instagramVideUrl: toArrayJson(form.instagramVideUrl),
         youtubeVideoUrl: toArrayJson(form.youtubeVideoUrl),
         googledriveVideoUrl: toArrayJson(form.googledriveVideoUrl),
+        googledriveCatalogUrl: toArrayJson(form.googledriveCatalogUrl),
         images: JSON.stringify(existingUrls),
       };
 
@@ -496,6 +501,21 @@ export default function EditProductModal({ product, onClose, onUpdated }) {
                 className={inputClass}
               />
             </div>
+          </div>
+
+          {/* Google Drive Catalog Links */}
+          <div>
+            <label className={labelClass}>
+              Google Drive Catalog Links (comma-separated)
+            </label>
+            <input
+              type="text"
+              name="googledriveCatalogUrl"
+              value={form.googledriveCatalogUrl}
+              onChange={handleChange}
+              placeholder="https://drive.google.com/drive/folders/..."
+              className={inputClass}
+            />
           </div>
 
           {/* Add Images Input */}
