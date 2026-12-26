@@ -477,48 +477,67 @@ export default function StoreHome() {
           </div>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
-            {GOOGLE_CLIENT_ID ? (
-              <div
-                ref={googleBtnRef}
-                className="max-w-[150px] overflow-hidden sm:max-w-none"
-              />
-            ) : googleUser ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setGoogleUser(null);
-                  showToast('Signed out');
-                }}
-                className="rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
-              >
-                {googleUser.name}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() =>
-                  showToast(
-                    'Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In'
-                  )
-                }
-                className="rounded-full border border-stone-300 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium text-stone-700 shadow-2xs transition hover:border-amber-600 hover:text-amber-800 cursor-pointer whitespace-nowrap"
-              >
-                Google Sign-in
-              </button>
-            )}
+  {GOOGLE_CLIENT_ID ? (
+    <div
+      ref={googleBtnRef}
+      className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center overflow-hidden rounded-full"
+    />
+  ) : googleUser ? (
+    <button
+      type="button"
+      onClick={() => {
+        setGoogleUser(null);
+        showToast('Signed out');
+      }}
+      className="rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
+    >
+      {googleUser.name}
+    </button>
+  ) : (
+    <button
+      type="button"
+      onClick={() =>
+        showToast(
+          'Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In'
+        )
+      }
+      aria-label="Sign in with Google"
+      title="Sign in with Google"
+      className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 cursor-pointer shrink-0"
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
+        <path
+          fill="#4285F4"
+          d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.11C3.19 21.3 7.26 24 12 24z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.21A11.97 11.97 0 0 0 0 12c0 1.93.46 3.76 1.21 5.39l4.07-3.11z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.19 2.7 1.21 6.61l4.07 3.11c.95-2.85 3.6-4.97 6.72-4.97z"
+        />
+      </svg>
+    </button>
+  )}
 
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              className="group inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 whitespace-nowrap cursor-pointer"
-            >
-              <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
-              <span className="hidden xs:inline sm:inline">Cart</span>
-              <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
-                {totalCount}
-              </span>
-            </button>
-          </div>
+  <button
+    type="button"
+    onClick={() => setCartOpen(true)}
+    className="group inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 whitespace-nowrap cursor-pointer"
+  >
+    <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
+    <span className="hidden xs:inline sm:inline">Cart</span>
+    <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
+      {totalCount}
+    </span>
+  </button>
+</div>
         </div>
 
         <nav

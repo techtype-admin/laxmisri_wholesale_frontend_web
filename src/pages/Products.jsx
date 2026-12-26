@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ChevronLeft,
+  ChevronRight,
   RefreshCw,
   Search,
   ImagePlus,
@@ -11,6 +13,8 @@ import { getAllProducts } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import EditProductModal from '../components/modals/products/EditProductModal';
 import UploadImagesModal from '../components/modals/products/UploadImagesModal';
+
+const PAGE_SIZE = 15;
 
 const CLOUDINARY_CLOUD_NAME =
   import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'uxbvtzq8';
@@ -65,6 +69,7 @@ export default function Products() {
   const [products, setProducts] = useState([]);
   const [selectedKey, setSelectedKey] = useState('');
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [banner, setBanner] = useState('');
@@ -141,17 +146,54 @@ export default function Products() {
     });
   }, [products, search, detailsFilter, categoryFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const pageProducts = useMemo(
+    () =>
+      filteredProducts.slice(
+        safePage * PAGE_SIZE,
+        safePage * PAGE_SIZE + PAGE_SIZE
+      ),
+    [filteredProducts, safePage]
+  );
+
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i);
+    }
+    const pages = new Set([
+      0,
+      totalPages - 1,
+      safePage,
+      safePage - 1,
+      safePage + 1,
+    ]);
+    return Array.from(pages)
+      .filter((p) => p >= 0 && p < totalPages)
+      .sort((a, b) => a - b);
+  }, [totalPages, safePage]);
+
   const selectedProduct = useMemo(() => {
     if (filteredProducts.length === 0) return null;
     return (
       filteredProducts.find((p) => getProductKey(p) === selectedKey) ||
+      pageProducts[0] ||
       filteredProducts[0]
     );
-  }, [filteredProducts, selectedKey]);
+  }, [filteredProducts, pageProducts, selectedKey]);
 
   useEffect(() => {
     setActiveImageIdx(0);
   }, [selectedKey]);
+
+  const handleSelectPage = (nextPage) => {
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    setPage(clamped);
+    const firstOnPage = filteredProducts[clamped * PAGE_SIZE];
+    if (firstOnPage) {
+      setSelectedKey(getProductKey(firstOnPage));
+    }
+  };
 
   const selectedImages = useMemo(() => {
     if (!selectedProduct) return [];
@@ -160,8 +202,9 @@ export default function Products() {
   }, [selectedProduct, brokenFallbackKeys]);
 
   const currentHeroImage =
-    selectedImages[Math.min(activeImageIdx, Math.max(0, selectedImages.length - 1))] ||
-    '';
+    selectedImages[
+      Math.min(activeImageIdx, Math.max(0, selectedImages.length - 1))
+    ] || '';
 
   const upsertProduct = (updated) => {
     if (!updated) return;
@@ -206,7 +249,8 @@ export default function Products() {
                 Laxmisri Products
               </h1>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                SKU inspector workspace ({products.length} synced products)
+                SKU inspector workspace ({products.length} synced products ·{' '}
+                {PAGE_SIZE} per page)
               </p>
             </div>
 
@@ -216,7 +260,10 @@ export default function Products() {
                 <input
                   type="text"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(0);
+                  }}
                   placeholder="Search SKU, name, or category..."
                   className={`w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${accentRing} dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
                 />
@@ -225,7 +272,10 @@ export default function Products() {
               <select
                 aria-label="Filter by details updated status"
                 value={detailsFilter}
-                onChange={(e) => setDetailsFilter(e.target.value)}
+                onChange={(e) => {
+                  setDetailsFilter(e.target.value);
+                  setPage(0);
+                }}
                 className={`rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 ${accentRing} dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
               >
                 <option value="ALL">Details: All</option>
@@ -236,7 +286,10 @@ export default function Products() {
               <select
                 aria-label="Filter by category"
                 value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  setPage(0);
+                }}
                 className={`rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 ${accentRing} dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
               >
                 {categories.map((cat) => (
@@ -297,12 +350,12 @@ export default function Products() {
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${accentBadge}`}
                 >
-                  {filteredProducts.length}
+                  {pageProducts.length} / {filteredProducts.length}
                 </span>
               </div>
 
               <div className="flex-1 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
-                {filteredProducts.map((product) => {
+                {pageProducts.map((product) => {
                   const key = getProductKey(product);
                   const isSelected =
                     selectedProduct && getProductKey(selectedProduct) === key;
@@ -347,6 +400,63 @@ export default function Products() {
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Pagination Footer (< 1 2 ... >) */}
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900/80">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Page {safePage + 1} of {totalPages}
+                </span>
+
+                <div className="inline-flex items-center overflow-hidden rounded-md border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800">
+                  <button
+                    type="button"
+                    aria-label="Previous SKU page"
+                    disabled={safePage === 0}
+                    onClick={() => handleSelectPage(safePage - 1)}
+                    className="flex h-7 w-7 items-center justify-center border-r border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+
+                  {pageNumbers.map((pageIdx, idx) => {
+                    const prevIdx = pageNumbers[idx - 1];
+                    const showEllipsis = idx > 0 && pageIdx - prevIdx > 1;
+                    const isCurrent = pageIdx === safePage;
+
+                    return (
+                      <div key={pageIdx} className="inline-flex items-center">
+                        {showEllipsis && (
+                          <span className="flex h-7 w-6 items-center justify-center border-r border-slate-300 text-[11px] text-slate-400 dark:border-slate-700">
+                            …
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          aria-current={isCurrent ? 'page' : undefined}
+                          onClick={() => handleSelectPage(pageIdx)}
+                          className={`h-7 min-w-[28px] border-r border-slate-300 px-1.5 text-[11px] font-medium transition dark:border-slate-700 cursor-pointer ${
+                            isCurrent
+                              ? primaryBtn
+                              : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          {pageIdx + 1}
+                        </button>
+                      </div>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    aria-label="Next SKU page"
+                    disabled={safePage >= totalPages - 1}
+                    onClick={() => handleSelectPage(safePage + 1)}
+                    className="flex h-7 w-7 items-center justify-center text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </aside>
 
@@ -424,6 +534,7 @@ export default function Products() {
                         <img
                           src={src}
                           alt={`Thumbnail ${idx + 1}`}
+                          loading="lazy"
                           className="h-full w-full object-cover"
                         />
                       </button>

@@ -12,7 +12,7 @@ import {
 import { getAllProducts } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 15;
 
 const getStockCount = (product) =>
   typeof product.stockQty === 'number'
@@ -182,6 +182,16 @@ export default function Dashboard() {
     safePage * PAGE_SIZE + PAGE_SIZE
   );
 
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i);
+    }
+    const pages = new Set([0, totalPages - 1, safePage, safePage - 1, safePage + 1]);
+    return Array.from(pages)
+      .filter((p) => p >= 0 && p < totalPages)
+      .sort((a, b) => a - b);
+  }, [totalPages, safePage]);
+
   const selectFilter = (nextFilter) => {
     setActiveFilter(nextFilter);
     setPage(0);
@@ -328,7 +338,8 @@ export default function Dashboard() {
                 {filterLabel}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Showing {pageItems.length} of {filteredProducts.length} item(s)
+                Showing {pageItems.length} of {filteredProducts.length} item(s) ·{' '}
+                {PAGE_SIZE} per page
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -482,6 +493,7 @@ export default function Dashboard() {
                               <img
                                 src={thumb}
                                 alt={title}
+                                loading="lazy"
                                 className="h-full w-full object-cover"
                               />
                             ) : (
@@ -552,12 +564,13 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Pagination (< >) */}
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
+          {/* Pagination (< 1 2 ... >) */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <span className="text-xs text-slate-500 dark:text-slate-400">
               Page {safePage + 1} of {totalPages}
             </span>
-            <div className="inline-flex overflow-hidden rounded-md border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800">
+
+            <div className="inline-flex items-center overflow-hidden rounded-md border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800">
               <button
                 type="button"
                 aria-label="Previous page"
@@ -567,6 +580,35 @@ export default function Dashboard() {
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
+
+              {pageNumbers.map((pageIdx, idx) => {
+                const prevIdx = pageNumbers[idx - 1];
+                const showEllipsis = idx > 0 && pageIdx - prevIdx > 1;
+                const isCurrent = pageIdx === safePage;
+
+                return (
+                  <div key={pageIdx} className="inline-flex items-center">
+                    {showEllipsis && (
+                      <span className="flex h-8 w-8 items-center justify-center border-r border-slate-300 text-xs text-slate-400 dark:border-slate-700">
+                        …
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      aria-current={isCurrent ? 'page' : undefined}
+                      onClick={() => setPage(pageIdx)}
+                      className={`h-8 min-w-[36px] border-r border-slate-300 px-2.5 text-xs font-medium transition dark:border-slate-700 cursor-pointer ${
+                        isCurrent
+                          ? primaryBtn
+                          : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {pageIdx + 1}
+                    </button>
+                  </div>
+                );
+              })}
+
               <button
                 type="button"
                 aria-label="Next page"
