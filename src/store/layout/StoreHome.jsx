@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -6,16 +7,14 @@ import {
   RotateCcw,
   Gem,
   Sparkles,
-  Crown,
   Share2,
   Check,
   SlidersHorizontal,
-  Layers,
   Eye,
-  ListFilter,
-  X,
+  ChevronDown,
 } from 'lucide-react';
 import { getAllProducts } from '../../services/api.js';
+import { PRODUCT_TYPES } from '../../utils/enums.js';
 import {
   getAvailableStock,
   getProductTitle,
@@ -126,29 +125,26 @@ export async function shareProductLink(product, onFeedback) {
 const getCategoryValue = (product) =>
   (product?.ProductCategory || product?.category || '').trim();
 
+const getProductTypeValue = (product) =>
+  (product?.productType || '').trim();
+
+const getProductSubTypeValue = (product) =>
+  (product?.productSubType || '').trim();
+
 const getColorValue = (product) =>
-  (product?.color || product?.Color || '').trim();
+  (product?.ProductColor || product?.color || product?.Color || '').trim();
 
 const getSizeValue = (product) =>
-  (product?.size || product?.Size || '').trim();
+  (product?.ProductSize || product?.size || product?.Size || '').trim();
 
 const getProductKey = (product) => product?._id || product?.sku || '';
-
-const getCategoryIcon = (cat) => {
-  const lower = cat.toLowerCase();
-  if (lower === 'all') return Sparkles;
-  if (lower.includes('bridal') || lower.includes('crown') || lower.includes('set'))
-    return Crown;
-  if (lower.includes('ring') || lower.includes('diamond') || lower.includes('solitaire'))
-    return Gem;
-  return Layers;
-};
 
 export default function StoreHome() {
   const { addToCart, totalCount } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const urlCategoryParam = (searchParams.get('category') || '').trim();
+  const urlTypeParam = (searchParams.get('type') || '').trim();
+  const urlSubTypeParam = (searchParams.get('subtype') || '').trim();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -158,9 +154,9 @@ export default function StoreHome() {
   const [priceFilter, setPriceFilter] = useState('ALL');
   const [colorFilter, setColorFilter] = useState('ALL');
   const [sizeFilter, setSizeFilter] = useState('ALL');
-  const [selectedSkuKey, setSelectedSkuKey] = useState('ALL');
 
-  const [mobileSkuOpen, setMobileSkuOpen] = useState(false);
+  const [openMenuType, setOpenMenuType] = useState(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [toast, setToast] = useState('');
@@ -171,6 +167,23 @@ export default function StoreHome() {
 
   const toastTimerRef = useRef(null);
   const googleBtnRef = useRef(null);
+  const navRef = useRef(null);
+  const menuRef = useRef(null);
+
+  // Deduplicate subtypes from PRODUCT_TYPES enum
+  const navGroups = useMemo(() => {
+    const list = Array.isArray(PRODUCT_TYPES) ? PRODUCT_TYPES : [];
+    return list
+      .map((entry) => {
+        const type = String(entry?.type || '').trim();
+        if (!type) return null;
+        const subtypes = Array.isArray(entry?.subtypes)
+          ? [...new Set(entry.subtypes.map((s) => String(s).trim()).filter(Boolean))]
+          : [];
+        return { type, subtypes };
+      })
+      .filter(Boolean);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -200,14 +213,27 @@ export default function StoreHome() {
     };
   }, []);
 
+  // Close open dropdown when clicking outside both nav and portaled menu
   useEffect(() => {
-    if (!mobileSkuOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
+    if (!openMenuType) return;
+    const handleOutsideDown = (e) => {
+      const inNav = navRef.current?.contains(e.target);
+      const inMenu = menuRef.current?.contains(e.target);
+      if (!inNav && !inMenu) {
+        setOpenMenuType(null);
+      }
     };
-  }, [mobileSkuOpen]);
+    const handleClose = () => setOpenMenuType(null);
+
+    document.addEventListener('mousedown', handleOutsideDown);
+    window.addEventListener('scroll', handleClose, true);
+    window.addEventListener('resize', handleClose);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideDown);
+      window.removeEventListener('scroll', handleClose, true);
+      window.removeEventListener('resize', handleClose);
+    };
+  }, [openMenuType]);
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
@@ -248,38 +274,42 @@ export default function StoreHome() {
     toastTimerRef.current = window.setTimeout(() => setToast(''), 2600);
   };
 
-  const categories = useMemo(() => {
-    const set = new Set(products.map(getCategoryValue).filter(Boolean));
-    return ['ALL', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
-  }, [products]);
-
-  const category = useMemo(() => {
-    if (!urlCategoryParam || urlCategoryParam.toUpperCase() === 'ALL') {
-      return 'ALL';
-    }
-    const matched = categories.find(
-      (c) => c.toLowerCase() === urlCategoryParam.toLowerCase()
+  const selectedType = useMemo(() => {
+    if (!urlTypeParam || urlTypeParam.toUpperCase() === 'ALL') return 'ALL';
+    const matched = navGroups.find(
+      (g) => g.type.toLowerCase() === urlTypeParam.toLowerCase()
     );
-    return matched || urlCategoryParam;
-  }, [categories, urlCategoryParam]);
+    return matched ? matched.type : urlTypeParam;
+  }, [navGroups, urlTypeParam]);
 
-  const setCategoryInUrl = (nextCategory) => {
+  const selectedSubType = urlSubTypeParam || 'ALL';
+
+  const setTypeFilterInUrl = (nextType, nextSubType = 'ALL') => {
     const nextParams = new URLSearchParams(searchParams);
-    if (!nextCategory || nextCategory === 'ALL') {
-      nextParams.delete('category');
+    if (!nextType || nextType === 'ALL') {
+      nextParams.delete('type');
+      nextParams.delete('subtype');
     } else {
-      nextParams.set('category', nextCategory);
+      nextParams.set('type', nextType);
+      if (!nextSubType || nextSubType === 'ALL') {
+        nextParams.delete('subtype');
+      } else {
+        nextParams.set('subtype', nextSubType);
+      }
     }
     setSearchParams(nextParams, { replace: false });
-    setSelectedSkuKey('ALL');
+    setOpenMenuType(null);
   };
 
   useEffect(() => {
-    document.title =
-      category === 'ALL'
-        ? 'Laxmisri Jewels — Store'
-        : `${category} — Laxmisri Jewels`;
-  }, [category]);
+    if (selectedType === 'ALL') {
+      document.title = 'Laxmisri Jewels — Store';
+    } else if (selectedSubType !== 'ALL') {
+      document.title = `${selectedSubType} · ${selectedType} — Laxmisri Jewels`;
+    } else {
+      document.title = `${selectedType} — Laxmisri Jewels`;
+    }
+  }, [selectedType, selectedSubType]);
 
   const colors = useMemo(() => {
     const set = new Set(products.map(getColorValue).filter(Boolean));
@@ -291,12 +321,27 @@ export default function StoreHome() {
     return ['ALL', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
   }, [products]);
 
-  const facetFiltered = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
-      const cat = getCategoryValue(p);
-      if (category !== 'ALL' && cat.toLowerCase() !== category.toLowerCase()) {
-        return false;
+      const pType = getProductTypeValue(p);
+      const pSubType = getProductSubTypeValue(p);
+      const pCat = getCategoryValue(p);
+      const pTitle = getProductTitle(p);
+
+      if (selectedType !== 'ALL') {
+        const typeMatches =
+          pType.toLowerCase() === selectedType.toLowerCase() ||
+          pCat.toLowerCase() === selectedType.toLowerCase();
+        if (!typeMatches) return false;
+      }
+
+      if (selectedSubType !== 'ALL') {
+        const subNeedle = selectedSubType.toLowerCase();
+        const subMatches =
+          pSubType.toLowerCase() === subNeedle ||
+          pTitle.toLowerCase().includes(subNeedle);
+        if (!subMatches) return false;
       }
 
       const color = getColorValue(p);
@@ -324,22 +369,26 @@ export default function StoreHome() {
       if (priceFilter === 'ABOVE_5000' && !(price > 5000)) return false;
 
       if (!q) return true;
-      const title = getProductTitle(p).toLowerCase();
       const sku = String(p.sku || '').toLowerCase();
       return (
-        title.includes(q) ||
+        pTitle.toLowerCase().includes(q) ||
         sku.includes(q) ||
-        cat.toLowerCase().includes(q) ||
+        pType.toLowerCase().includes(q) ||
+        pSubType.toLowerCase().includes(q) ||
+        pCat.toLowerCase().includes(q) ||
         color.toLowerCase().includes(q) ||
         size.toLowerCase().includes(q)
       );
     });
-  }, [products, search, category, colorFilter, sizeFilter, priceFilter]);
-
-  const filtered = useMemo(() => {
-    if (selectedSkuKey === 'ALL') return facetFiltered;
-    return facetFiltered.filter((p) => getProductKey(p) === selectedSkuKey);
-  }, [facetFiltered, selectedSkuKey]);
+  }, [
+    products,
+    search,
+    selectedType,
+    selectedSubType,
+    colorFilter,
+    sizeFilter,
+    priceFilter,
+  ]);
 
   const activeFacetCount =
     (priceFilter !== 'ALL' ? 1 : 0) +
@@ -348,24 +397,16 @@ export default function StoreHome() {
 
   const hasActiveFilters =
     search.trim() !== '' ||
-    category !== 'ALL' ||
-    activeFacetCount > 0 ||
-    selectedSkuKey !== 'ALL';
+    selectedType !== 'ALL' ||
+    selectedSubType !== 'ALL' ||
+    activeFacetCount > 0;
 
   const resetAllFilters = () => {
     setSearch('');
     setPriceFilter('ALL');
     setColorFilter('ALL');
     setSizeFilter('ALL');
-    setSelectedSkuKey('ALL');
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete('category');
-        return next;
-      },
-      { replace: false }
-    );
+    setTypeFilterInUrl('ALL', 'ALL');
   };
 
   const handleAddToCart = (product) => {
@@ -385,55 +426,21 @@ export default function StoreHome() {
     }, 1600);
   };
 
-  const renderSkuListBody = (closeDrawer) => (
-    <div className="flex-1 divide-y divide-stone-100 overflow-y-auto">
-      <button
-        type="button"
-        onClick={() => {
-          setSelectedSkuKey('ALL');
-          closeDrawer?.();
-        }}
-        className={`w-full px-4 py-3 text-left text-xs font-semibold transition cursor-pointer ${
-          selectedSkuKey === 'ALL'
-            ? 'border-l-4 border-amber-700 bg-amber-50/80 text-amber-950'
-            : 'text-stone-600 hover:bg-[#FAF7F2]'
-        }`}
-      >
-        All Matching Pieces ({facetFiltered.length})
-      </button>
+  const handleToggleTypeMenu = (e, type) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuWidth = 240;
+    setMenuPos({
+      top: Math.round(rect.bottom + 6),
+      left: Math.round(
+        Math.min(Math.max(12, rect.left), window.innerWidth - menuWidth - 12)
+      ),
+    });
+    setOpenMenuType((prev) => (prev === type ? null : type));
+  };
 
-      {facetFiltered.map((product) => {
-        const key = getProductKey(product);
-        const active = selectedSkuKey === key;
-        return (
-          <button
-            key={key}
-            type="button"
-            onClick={() => {
-              setSelectedSkuKey(key);
-              closeDrawer?.();
-            }}
-            className={`w-full px-4 py-3 text-left transition duration-150 cursor-pointer ${
-              active
-                ? 'border-l-4 border-amber-700 bg-amber-50/60'
-                : 'hover:bg-[#FAF7F2]'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-mono font-semibold text-amber-800">
-                {product.sku}
-              </span>
-              <span className="font-semibold text-stone-900">
-                ₹{Number(product.price || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-            <p className="mt-0.5 line-clamp-1 text-xs text-stone-700">
-              {getProductTitle(product)}
-            </p>
-          </button>
-        );
-      })}
-    </div>
+  const activeDropdownGroup = useMemo(
+    () => navGroups.find((g) => g.type === openMenuType) || null,
+    [navGroups, openMenuType]
   );
 
   return (
@@ -443,14 +450,14 @@ export default function StoreHome() {
       <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
 
       <header className="sticky top-0 z-30 border-b border-amber-900/10 bg-[#FAF7F2]/95 backdrop-blur-md">
-        {/* Top Row: Left spacer (desktop) | Centered LOGO | Right Google Sign-in + Cart */}
+        {/* Top Row: Centered LOGO | Right Google Sign-in + Cart */}
         <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5">
           <div className="hidden lg:block" />
 
           <div className="col-span-2 lg:col-span-1 flex items-center justify-start lg:justify-center">
             <Link
               to="/store"
-              onClick={() => setCategoryInUrl('ALL')}
+              onClick={() => setTypeFilterInUrl('ALL', 'ALL')}
               className="inline-flex items-center gap-2 font-serif text-lg sm:text-2xl font-bold tracking-wide text-stone-900 whitespace-nowrap"
             >
               <img
@@ -508,91 +515,151 @@ export default function StoreHome() {
           </div>
         </div>
 
-        {/* Desktop Row 1: Horizontal Products (SKU) Strip */}
-        <div className="hidden lg:block border-t border-amber-900/10 bg-[#FAF7F2]/80">
-          <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center gap-2 overflow-x-auto px-6 py-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 pr-1 text-[11px] font-bold uppercase tracking-wider text-amber-900/70">
-              <Gem className="h-3.5 w-3.5 text-amber-700" />
-              Products
-            </span>
-
+        {/* Single Top Bar: PRODUCT_TYPES (type as heading, subtypes as portaled dropdown list) */}
+        <nav
+          ref={navRef}
+          aria-label="Jewellery Types"
+          className="relative z-40 border-t border-amber-900/10 bg-white/95"
+        >
+          <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center justify-start lg:justify-center gap-1.5 overflow-x-auto px-3 py-2 sm:px-6">
             <button
               type="button"
-              onClick={() => setSelectedSkuKey('ALL')}
-              className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                selectedSkuKey === 'ALL'
-                  ? 'border-stone-900 bg-stone-900 text-amber-100'
-                  : 'border-stone-200 bg-white text-stone-700 hover:border-amber-500/60'
+              onClick={() => setTypeFilterInUrl('ALL', 'ALL')}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition cursor-pointer ${
+                selectedType === 'ALL'
+                  ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
+                  : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
               }`}
             >
-              All ({facetFiltered.length})
+              All Jewellery
             </button>
 
-            {facetFiltered.map((product) => {
-              const key = getProductKey(product);
-              const active = selectedSkuKey === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSelectedSkuKey(active ? 'ALL' : key)}
-                  title={`${product.sku} — ${getProductTitle(product)}`}
-                  className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-mono font-medium transition cursor-pointer ${
-                    active
-                      ? 'border-amber-700 bg-amber-700 text-white shadow-2xs'
-                      : 'border-stone-200 bg-white text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
-                  }`}
-                >
-                  {product.sku}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+            {navGroups.map(({ type, subtypes }) => {
+              const isActiveType =
+                selectedType.toLowerCase() === type.toLowerCase();
+              const isOpen = openMenuType === type;
 
-        {/* Desktop Row 2 (and Mobile Nav): Full-Width Category Strip */}
-        <nav
-          aria-label="Jewellery Categories"
-          className="border-t border-amber-900/10 bg-white/85"
-        >
-          <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center gap-2 overflow-x-auto px-3 py-2 sm:px-6 sm:py-2.5">
-            <span className="hidden lg:inline-flex shrink-0 items-center gap-1.5 pr-1 text-[11px] font-bold uppercase tracking-wider text-amber-900/70">
-              <Layers className="h-3.5 w-3.5 text-amber-700" />
-              Category
-            </span>
-
-            {categories.map((cat) => {
-              const active = category.toLowerCase() === cat.toLowerCase();
-              const Icon = getCategoryIcon(cat);
               return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryInUrl(cat)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 sm:px-3.5 text-xs font-semibold tracking-wide transition duration-200 cursor-pointer ${
-                    active
-                      ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
-                      : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/70 hover:text-amber-900'
-                  }`}
-                >
-                  <Icon
-                    className={`h-3.5 w-3.5 ${
-                      active ? 'text-amber-100' : 'text-amber-700'
+                <div key={type} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={(e) => handleToggleTypeMenu(e, type)}
+                    className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition cursor-pointer whitespace-nowrap ${
+                      isActiveType || isOpen
+                        ? 'border-amber-700 bg-amber-50 text-amber-900'
+                        : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/60 hover:text-amber-900'
                     }`}
-                  />
-                  {cat === 'ALL' ? 'All Categories' : cat}
-                </button>
+                  >
+                    <span>{type}</span>
+                    {subtypes.length > 0 && (
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 text-amber-700 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    )}
+                  </button>
+                </div>
               );
             })}
           </div>
         </nav>
       </header>
 
+      {/* Portaled Subtype Dropdown (avoids overflow clipping on desktop) */}
+      {activeDropdownGroup &&
+        activeDropdownGroup.subtypes.length > 0 &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{ top: `${menuPos.top}px`, left: `${menuPos.left}px` }}
+            className="fixed z-[9999] w-60 rounded-xl border border-amber-900/15 bg-white p-1.5 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setTypeFilterInUrl(activeDropdownGroup.type, 'ALL')}
+              className={`w-full rounded-lg px-3 py-2 text-left text-xs font-bold tracking-wide transition cursor-pointer ${
+                selectedType.toLowerCase() ===
+                  activeDropdownGroup.type.toLowerCase() &&
+                selectedSubType === 'ALL'
+                  ? 'bg-amber-700 text-white'
+                  : 'text-amber-900 hover:bg-amber-50'
+              }`}
+            >
+              All {activeDropdownGroup.type}
+            </button>
+
+            <div className="my-1 border-t border-stone-100" />
+
+            <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+              {activeDropdownGroup.subtypes.map((sub) => {
+                const isActiveSub =
+                  selectedType.toLowerCase() ===
+                    activeDropdownGroup.type.toLowerCase() &&
+                  selectedSubType.toLowerCase() === sub.toLowerCase();
+                return (
+                  <li key={sub}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTypeFilterInUrl(activeDropdownGroup.type, sub)
+                      }
+                      className={`w-full rounded-lg px-3 py-1.5 text-left text-xs font-medium transition cursor-pointer ${
+                        isActiveSub
+                          ? 'bg-amber-100 font-semibold text-amber-950'
+                          : 'text-stone-700 hover:bg-[#FAF7F2] hover:text-amber-900'
+                      }`}
+                    >
+                      {sub}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>,
+          document.body
+        )}
+
       <main className="mx-auto max-w-[1440px] space-y-4 px-3 py-4 sm:px-6 sm:py-5">
         {toast && (
           <div className="animate-jewel-card flex items-center gap-2 rounded-xl border border-amber-300/80 bg-stone-900 px-4 py-3 text-xs sm:text-sm font-medium text-amber-100 shadow-lg">
             <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
             <span>{toast}</span>
+          </div>
+        )}
+
+        {/* Active Type / Subtype Breadcrumb */}
+        {selectedType !== 'ALL' && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
+            <button
+              type="button"
+              onClick={() => setTypeFilterInUrl('ALL', 'ALL')}
+              className="hover:text-amber-800 cursor-pointer"
+            >
+              All Jewellery
+            </button>
+            <span>/</span>
+            <button
+              type="button"
+              onClick={() => setTypeFilterInUrl(selectedType, 'ALL')}
+              className={`cursor-pointer ${
+                selectedSubType === 'ALL'
+                  ? 'font-semibold text-amber-900'
+                  : 'hover:text-amber-800'
+              }`}
+            >
+              {selectedType}
+            </button>
+            {selectedSubType !== 'ALL' && (
+              <>
+                <span>/</span>
+                <span className="font-semibold text-amber-900">
+                  {selectedSubType}
+                </span>
+              </>
+            )}
           </div>
         )}
 
@@ -604,24 +671,11 @@ export default function StoreHome() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setSelectedSkuKey('ALL');
-                }}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search rings, necklaces, SKUs..."
                 className="w-full rounded-xl border border-stone-200 bg-[#FAF7F2]/60 py-2.5 pl-10 pr-3 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
               />
             </div>
-
-            <button
-              type="button"
-              onClick={() => setMobileSkuOpen(true)}
-              className="inline-flex lg:hidden shrink-0 items-center gap-1.5 rounded-xl border border-stone-200 bg-[#FAF7F2] px-3 py-2.5 text-xs font-semibold text-stone-800 hover:border-amber-500 cursor-pointer"
-              aria-label="Open SKU list"
-            >
-              <ListFilter className="h-4 w-4 text-amber-700" />
-              <span>SKUs ({facetFiltered.length})</span>
-            </button>
 
             <button
               type="button"
@@ -652,10 +706,7 @@ export default function StoreHome() {
             <select
               aria-label="Filter by price"
               value={priceFilter}
-              onChange={(e) => {
-                setPriceFilter(e.target.value);
-                setSelectedSkuKey('ALL');
-              }}
+              onChange={(e) => setPriceFilter(e.target.value)}
               className="flex-1 min-w-[150px] rounded-xl border border-stone-200 bg-[#FAF7F2]/60 px-3 py-2.5 sm:py-2 text-sm text-stone-800 transition focus:border-amber-600 focus:bg-white focus:outline-none"
             >
               <option value="ALL">Price: All</option>
@@ -668,10 +719,7 @@ export default function StoreHome() {
             <select
               aria-label="Filter by color"
               value={colorFilter}
-              onChange={(e) => {
-                setColorFilter(e.target.value);
-                setSelectedSkuKey('ALL');
-              }}
+              onChange={(e) => setColorFilter(e.target.value)}
               className="flex-1 min-w-[150px] rounded-xl border border-stone-200 bg-[#FAF7F2]/60 px-3 py-2.5 sm:py-2 text-sm text-stone-800 transition focus:border-amber-600 focus:bg-white focus:outline-none"
             >
               {colors.map((c) => (
@@ -684,10 +732,7 @@ export default function StoreHome() {
             <select
               aria-label="Filter by size"
               value={sizeFilter}
-              onChange={(e) => {
-                setSizeFilter(e.target.value);
-                setSelectedSkuKey('ALL');
-              }}
+              onChange={(e) => setSizeFilter(e.target.value)}
               className="flex-1 min-w-[150px] rounded-xl border border-stone-200 bg-[#FAF7F2]/60 px-3 py-2.5 sm:py-2 text-sm text-stone-800 transition focus:border-amber-600 focus:bg-white focus:outline-none"
             >
               {sizes.map((s) => (
@@ -728,11 +773,15 @@ export default function StoreHome() {
             No jewellery pieces match your current filters.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {filtered.map((product, index) => {
               const cardKey = getProductKey(product);
               const title = getProductTitle(product);
-              const cat = getCategoryValue(product) || 'Fine Jewelry';
+              const cat =
+                getProductSubTypeValue(product) ||
+                getProductTypeValue(product) ||
+                getCategoryValue(product) ||
+                'Fine Jewelry';
               const stock = getAvailableStock(product);
               const customerImages = getCustomerImages(product);
               const primaryImg = customerImages[0] || '';
@@ -876,42 +925,6 @@ export default function StoreHome() {
           </div>
         )}
       </main>
-
-      {/* Mobile SKU Drawer */}
-      {mobileSkuOpen && (
-        <div
-          className="fixed inset-0 z-50 flex lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Product List"
-        >
-          <button
-            type="button"
-            onClick={() => setMobileSkuOpen(false)}
-            className="flex-1 bg-stone-950/50 backdrop-blur-xs cursor-pointer"
-            aria-label="Close SKU drawer"
-          />
-          <div className="flex h-full w-[82vw] max-w-sm flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-stone-100 bg-[#FAF7F2] px-4 py-3.5">
-              <div className="flex items-center gap-2">
-                <Gem className="h-4 w-4 text-amber-700" />
-                <h2 className="text-xs font-bold uppercase tracking-widest text-stone-800">
-                  Product List ({facetFiltered.length})
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMobileSkuOpen(false)}
-                className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-200/70 cursor-pointer"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            {renderSkuListBody(() => setMobileSkuOpen(false))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
