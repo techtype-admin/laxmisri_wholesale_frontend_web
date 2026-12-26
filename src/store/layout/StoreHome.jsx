@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
+import CartModal from '../modals/CartModal.jsx';
 import {
   Search,
   ShoppingBag,
@@ -167,6 +168,7 @@ export default function StoreHome() {
   const [addedSku, setAddedSku] = useState('');
   const [brokenImageKeys, setBrokenImageKeys] = useState({});
   const [googleUser, setGoogleUser] = useState(null);
+  const [cartOpen, setCartOpen] = useState(false);
 
   const toastTimerRef = useRef(null);
   const googleBtnRef = useRef(null);
@@ -505,16 +507,17 @@ export default function StoreHome() {
               </button>
             )}
 
-            <Link
-              to="/cart"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="group inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 whitespace-nowrap cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
               <span className="hidden xs:inline sm:inline">Cart</span>
               <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
                 {totalCount}
               </span>
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -923,6 +926,8 @@ export default function StoreHome() {
           </div>
         )}
       </main>
+
+      <CartModal isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </div>
   );
 }
