@@ -1,9 +1,8 @@
 import axios from 'axios';
 
 const rawBaseURL =
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  'http://localhost:5000';
+  import.meta.env.VITE_API_URL 
+
 
 // Normalize trailing slashes and strip a trailing /api so endpoint paths stay consistent
 const normalizedOrigin = String(rawBaseURL)
