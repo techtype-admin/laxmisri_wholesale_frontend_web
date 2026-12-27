@@ -26,6 +26,8 @@ import LaxmiLoader from '../components/LaxmiLoader.jsx';
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 const JEWELRY_STYLES = `
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap');
+
   @keyframes jewelFadeUp {
     from {
       opacity: 0;
@@ -63,6 +65,42 @@ const JEWELRY_STYLES = `
       transparent
     );
     animation: goldShimmer 3.6s ease-in-out infinite;
+  }
+  .laxmi-brand-title {
+    font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    background: linear-gradient(
+      180deg,
+      #f6e29c 0%,
+      #d4a63a 32%,
+      #8b5e14 55%,
+      #e6c36a 82%,
+      #7c5210 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter:
+      drop-shadow(0 1px 0 rgba(54, 32, 6, 0.9))
+      drop-shadow(0 0 0.6px rgba(42, 24, 4, 0.95));
+  }
+  .laxmi-brand-subtitle {
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    line-height: 1;
+    background: linear-gradient(
+      180deg,
+      #edd382 0%,
+      #b98929 50%,
+      #7c5210 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0.5px 0 rgba(54, 32, 6, 0.8));
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -455,89 +493,107 @@ export default function StoreHome() {
 
       <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
 
-      <header className="sticky top-0 z-30 border-b border-amber-900/10 bg-[#FAF7F2]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-amber-900/15 bg-[#FAF7F2]/95 backdrop-blur-md">
         <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5">
           <div className="hidden lg:block" />
 
           <div className="col-span-2 lg:col-span-1 flex items-center justify-start lg:justify-center">
             <Link
-              to="/store"
-              onClick={() => setTypeFilterInUrl('ALL', 'ALL')}
-              className="inline-flex items-center gap-2 font-serif text-lg sm:text-2xl font-bold tracking-wide text-stone-900 whitespace-nowrap"
-            >
-              <img
-                src="/logo.png"
-                alt="Laxmi Sri Art Jewellers"
-                className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-amber-600/30 bg-white object-contain p-0.5"
-              />
-              <span>
-                Laxmisri <span className="text-amber-700 italic">Jewels</span>
-              </span>
-            </Link>
+  to="/store"
+  onClick={() => setTypeFilterInUrl('ALL', 'ALL')}
+  aria-label="Laxmi Sri Art & Jewellers"
+  className="group inline-flex flex-row items-center gap-2.5 sm:gap-3.5 whitespace-nowrap select-none"
+>
+  <img
+    src="/logo.png"
+    alt="Laxmi Sri Art & Jewellers emblem"
+    className="h-9 w-9 sm:h-11 sm:w-11 shrink-0 rounded-full border border-amber-600/35 bg-white object-contain p-0.5 shadow-2xs transition-transform duration-200 group-hover:scale-105"
+  />
+
+  <span className="flex flex-col items-center">
+    <span className="laxmi-brand-title text-xl sm:text-3xl uppercase">
+      LAXMI SRI
+    </span>
+
+    <span className="mt-1 flex items-center gap-2">
+      <span className="h-[1px] w-4 sm:w-7 bg-gradient-to-r from-transparent via-[#b98929] to-[#7c5210]" />
+      <span className="text-[9px] sm:text-[10px] text-[#9b6b18]" aria-hidden="true">
+        ✦
+      </span>
+      <span className="laxmi-brand-subtitle text-[9px] sm:text-[11px] uppercase">
+        ART &amp; JEWELLERS
+      </span>
+      <span className="text-[9px] sm:text-[10px] text-[#9b6b18]" aria-hidden="true">
+        ✦
+      </span>
+      <span className="h-[1px] w-4 sm:w-7 bg-gradient-to-l from-transparent via-[#b98929] to-[#7c5210]" />
+    </span>
+  </span>
+</Link>
           </div>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
-  {GOOGLE_CLIENT_ID ? (
-    <div
-      ref={googleBtnRef}
-      className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center overflow-hidden rounded-full"
-    />
-  ) : googleUser ? (
-    <button
-      type="button"
-      onClick={() => {
-        setGoogleUser(null);
-        showToast('Signed out');
-      }}
-      className="rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
-    >
-      {googleUser.name}
-    </button>
-  ) : (
-    <button
-      type="button"
-      onClick={() =>
-        showToast(
-          'Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In'
-        )
-      }
-      aria-label="Sign in with Google"
-      title="Sign in with Google"
-      className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 cursor-pointer shrink-0"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
-        <path
-          fill="#4285F4"
-          d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
-        />
-        <path
-          fill="#34A853"
-          d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.11C3.19 21.3 7.26 24 12 24z"
-        />
-        <path
-          fill="#FBBC05"
-          d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.21A11.97 11.97 0 0 0 0 12c0 1.93.46 3.76 1.21 5.39l4.07-3.11z"
-        />
-        <path
-          fill="#EA4335"
-          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.19 2.7 1.21 6.61l4.07 3.11c.95-2.85 3.6-4.97 6.72-4.97z"
-        />
-      </svg>
-    </button>
-  )}
+            {GOOGLE_CLIENT_ID ? (
+              <div
+                ref={googleBtnRef}
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center overflow-hidden rounded-full"
+              />
+            ) : googleUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setGoogleUser(null);
+                  showToast('Signed out');
+                }}
+                className="rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
+              >
+                {googleUser.name}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  showToast(
+                    'Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In'
+                  )
+                }
+                aria-label="Sign in with Google"
+                title="Sign in with Google"
+                className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 cursor-pointer shrink-0"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.11C3.19 21.3 7.26 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.21A11.97 11.97 0 0 0 0 12c0 1.93.46 3.76 1.21 5.39l4.07-3.11z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.19 2.7 1.21 6.61l4.07 3.11c.95-2.85 3.6-4.97 6.72-4.97z"
+                  />
+                </svg>
+              </button>
+            )}
 
-  <button
-    type="button"
-    onClick={() => setCartOpen(true)}
-    className="group inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 whitespace-nowrap cursor-pointer"
-  >
-    <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
-    <span className="hidden xs:inline sm:inline">Cart</span>
-    <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
-      {totalCount}
-    </span>
-  </button>
-</div>
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="group inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 whitespace-nowrap cursor-pointer"
+            >
+              <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
+              <span className="hidden xs:inline sm:inline">Cart</span>
+              <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
+                {totalCount}
+              </span>
+            </button>
+          </div>
         </div>
 
         <nav
