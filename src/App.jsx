@@ -2,8 +2,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { CartProvider } from './store/context/CartContext';
-import StoreHome from './store/layout/StoreHome';
+
+import StoreLayout from './store/layout/Layout';
+import Store from './store/pages/Store';
 import ProductDetail from './store/pages/ProductDetail';
+
 import Layout from './layout/Layout';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
@@ -18,13 +21,17 @@ export default function App() {
         <AuthProvider>
           <CartProvider>
             <Routes>
-              {/* Public customer storefront & auth */}
               <Route path="/" element={<Navigate to="/store" replace />} />
-              <Route path="/store" element={<StoreHome />} />
-              <Route path="/product/:sku" element={<ProductDetail />} />
+
+              {/* Public customer storefront with StoreLayout */}
+              <Route element={<StoreLayout />}>
+                <Route path="/store" element={<Store />} />
+                <Route path="/product/:sku" element={<ProductDetail />} />
+              </Route>
+
               <Route path="/login" element={<Login />} />
 
-              {/* Admin / catalog management with Layout */}
+              {/* Admin / catalog management with Admin Layout */}
               <Route element={<Layout />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/products" element={<Products />} />
@@ -32,7 +39,6 @@ export default function App() {
                 <Route path="/users" element={<Users />} />
               </Route>
 
-              {/* Fallback */}
               <Route path="*" element={<Navigate to="/store" replace />} />
             </Routes>
           </CartProvider>

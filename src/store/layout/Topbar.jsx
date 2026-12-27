@@ -1,109 +1,597 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
-import { useCart } from '../context/CartContext';
-import CartModal from '../modals/CartModal';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  ChevronDown,
+  RotateCcw,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { PRODUCT_TYPES } from '../../utils/enums.js';
+import { useCart } from '../context/CartContext.jsx';
 
-const TOPBAR_FONT_CSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap');
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
-  .laxmi-wordmark {
+const TOPBAR_BRAND_STYLES = `
+  @keyframes laxmiGoldSweep {
+    0%, 15% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    85%, 100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  @keyframes laxmiSparklePulse {
+    0%, 100% {
+      opacity: 0.65;
+      transform: scale(0.92);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+  }
+
+  .laxmi-brand-title {
     font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
     font-weight: 700;
     letter-spacing: 0.14em;
-    background: linear-gradient(
-      180deg,
-      #f6e29c 0%,
-      #d4a63a 32%,
-      #8b5e14 55%,
-      #e6c36a 82%,
+    line-height: 1;
+    background-image: linear-gradient(
+      110deg,
+      #7c5210 0%,
+      #d4a63a 22%,
+      #fff3c4 38%,
+      #b98929 52%,
+      #f6e29c 68%,
+      #8b5e14 85%,
+      #fff3c4 95%,
       #7c5210 100%
     );
+    background-size: 260% 100%;
+    background-position: 0% 50%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    animation: laxmiGoldSweep 5.5s ease-in-out infinite;
     filter:
       drop-shadow(0 1px 0 rgba(54, 32, 6, 0.85))
-      drop-shadow(0 0 0.5px rgba(42, 24, 4, 0.9));
+      drop-shadow(0 0 0.6px rgba(42, 24, 4, 0.9));
   }
 
-  .laxmi-submark {
+  .laxmi-brand-subtitle {
     font-family: 'Cinzel', Georgia, serif;
+    font-weight: 600;
     letter-spacing: 0.34em;
-    color: #8b5e14;
+    line-height: 1;
+    background-image: linear-gradient(
+      110deg,
+      #7c5210 0%,
+      #d4a63a 30%,
+      #fff0b8 50%,
+      #b98929 72%,
+      #7c5210 100%
+    );
+    background-size: 240% 100%;
+    background-position: 0% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: laxmiGoldSweep 6.5s ease-in-out 0.6s infinite;
+    filter: drop-shadow(0 0.5px 0 rgba(54, 32, 6, 0.75));
+  }
+
+  .laxmi-sparkle {
+    display: inline-block;
+    animation: laxmiSparklePulse 2.8s ease-in-out infinite;
+  }
+
+  .group:hover .laxmi-brand-title,
+  .group:hover .laxmi-brand-subtitle {
+    animation-duration: 2.4s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .laxmi-brand-title,
+    .laxmi-brand-subtitle,
+    .laxmi-sparkle {
+      animation: none;
+      background-position: 20% 50%;
+    }
   }
 `;
 
+function buildNavGroupsFromEnums() {
+  const list = Array.isArray(PRODUCT_TYPES) ? PRODUCT_TYPES : [];
+  return list
+    .map((entry) => {
+      const type = String(entry?.type || '').trim();
+      if (!type) return null;
+      const subtypes = Array.isArray(entry?.subtypes)
+        ? [...new Set(entry.subtypes.map((s) => String(s).trim()).filter(Boolean))]
+        : [];
+      return { type, subtypes };
+    })
+    .filter(Boolean);
+}
+
 export default function Topbar({
-  useWordmarkImage = false,
-  wordmarkSrc = '/brand-wordmark.png',
+  onOpenCart,
+  onNotify,
+  navGroups: propNavGroups,
+  selectedType: propSelectedType,
+  selectedSubType: propSelectedSubType,
+  onSelectTypeFilter: propOnSelectTypeFilter,
+  colorOptions = ['ALL'],
+  sizeOptions = ['ALL'],
 }) {
-  const { totalCount } = useCart();
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const { totalCount = 0 } = useCart() || {};
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const navGroups = useMemo(
+    () => (Array.isArray(propNavGroups) ? propNavGroups : buildNavGroupsFromEnums()),
+    [propNavGroups]
+  );
+
+  const urlType = (searchParams.get('type') || '').trim();
+  const urlSubType = (searchParams.get('subtype') || '').trim();
+  const searchQuery = searchParams.get('q') || '';
+  const priceFilter = searchParams.get('price') || 'ALL';
+  const colorFilter = searchParams.get('color') || 'ALL';
+  const sizeFilter = searchParams.get('size') || 'ALL';
+
+  const selectedType = propSelectedType ?? (urlType || 'ALL');
+  const selectedSubType = propSelectedSubType ?? (urlSubType || 'ALL');
+
+  const [openMenuType, setOpenMenuType] = useState(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [googleUser, setGoogleUser] = useState(null);
+
+  const navRef = useRef(null);
+  const menuRef = useRef(null);
+  const googleBtnRef = useRef(null);
+
+  const notify = (msg) => {
+    if (onNotify) onNotify(msg);
+  };
+
+  const updateParam = (key, value, defaultValue = 'ALL') => {
+    const next = new URLSearchParams(searchParams);
+    const trimmed = String(value ?? '');
+    if (!trimmed || trimmed === defaultValue) {
+      next.delete(key);
+    } else {
+      next.set(key, trimmed);
+    }
+    setSearchParams(next, { replace: false });
+  };
+
+  const handleSelectTypeFilter = (nextType, nextSubType = 'ALL') => {
+    setOpenMenuType(null);
+    if (propOnSelectTypeFilter) {
+      propOnSelectTypeFilter(nextType, nextSubType);
+      return;
+    }
+    const nextParams = new URLSearchParams(searchParams);
+    if (!nextType || nextType === 'ALL') {
+      nextParams.delete('type');
+      nextParams.delete('subtype');
+    } else {
+      nextParams.set('type', nextType);
+      if (!nextSubType || nextSubType === 'ALL') {
+        nextParams.delete('subtype');
+      } else {
+        nextParams.set('subtype', nextSubType);
+      }
+    }
+    setSearchParams(nextParams, { replace: false });
+  };
+
+  const activeFacetCount =
+    (priceFilter !== 'ALL' ? 1 : 0) +
+    (colorFilter !== 'ALL' ? 1 : 0) +
+    (sizeFilter !== 'ALL' ? 1 : 0);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    selectedType !== 'ALL' ||
+    selectedSubType !== 'ALL' ||
+    activeFacetCount > 0;
+
+  const resetAllFilters = () => {
+    const next = new URLSearchParams(searchParams);
+    ['q', 'price', 'color', 'size', 'type', 'subtype'].forEach((k) =>
+      next.delete(k)
+    );
+    setSearchParams(next, { replace: false });
+    setOpenMenuType(null);
+  };
+
+  useEffect(() => {
+    if (!openMenuType) return;
+    const handleOutsideDown = (e) => {
+      const inNav = navRef.current?.contains(e.target);
+      const inMenu = menuRef.current?.contains(e.target);
+      if (!inNav && !inMenu) setOpenMenuType(null);
+    };
+    const handleClose = () => setOpenMenuType(null);
+
+    document.addEventListener('mousedown', handleOutsideDown);
+    window.addEventListener('scroll', handleClose, true);
+    window.addEventListener('resize', handleClose);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideDown);
+      window.removeEventListener('scroll', handleClose, true);
+      window.removeEventListener('resize', handleClose);
+    };
+  }, [openMenuType]);
+
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
+    const gsi = window.google?.accounts?.id;
+    if (!gsi) return;
+
+    try {
+      gsi.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (response) => {
+          try {
+            const payload = JSON.parse(atob(response.credential.split('.')[1]));
+            setGoogleUser({
+              name: payload.given_name || payload.name || 'Signed in',
+              email: payload.email || '',
+            });
+            notify(`Welcome back, ${payload.given_name || payload.name}`);
+          } catch {
+            setGoogleUser({ name: 'Signed in', email: '' });
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      gsi.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'medium',
+        text: 'signin_with',
+        shape: 'rectangular',
+      });
+    } catch {
+      // Fallback button renders below
+    }
+  }, []);
+
+  const handleToggleTypeMenu = (e, type) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuWidth = 240;
+    setMenuPos({
+      top: Math.round(rect.bottom + 6),
+      left: Math.round(
+        Math.min(Math.max(12, rect.left), window.innerWidth - menuWidth - 12)
+      ),
+    });
+    setOpenMenuType((prev) => (prev === type ? null : type));
+  };
+
+  const activeDropdownGroup = useMemo(
+    () => navGroups.find((g) => g.type === openMenuType) || null,
+    [navGroups, openMenuType]
+  );
+
+  const dropdownSubtypes = Array.isArray(activeDropdownGroup?.subtypes)
+    ? activeDropdownGroup.subtypes
+    : [];
 
   return (
     <>
-      <style>{TOPBAR_FONT_CSS}</style>
+      <style>{TOPBAR_BRAND_STYLES}</style>
 
       <header className="sticky top-0 z-30 border-b border-amber-900/15 bg-[#FAF7F2]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <Link
-            to="/store"
-            aria-label="Laxmi Sri Art Jewellers"
-            className="flex min-w-0 items-center gap-2.5"
-          >
-            {useWordmarkImage ? (
-              <img
-                src={wordmarkSrc}
-                alt="Laxmi Sri Art Jewellers"
-                className="h-10 w-auto max-w-[240px] object-contain sm:h-11 sm:max-w-[300px]"
-              />
-            ) : (
-              <div className="leading-none">
-                <div className="laxmi-wordmark whitespace-nowrap text-lg uppercase sm:text-2xl">
-                  LAXMI SRI
-                </div>
-                <div className="laxmi-submark mt-1 flex items-center gap-1.5 whitespace-nowrap text-[9px] font-semibold uppercase sm:text-[10px]">
-                  <span className="text-amber-700">✦</span>
-                  <span>Art Jewellers</span>
-                  <span className="text-amber-700">✦</span>
-                </div>
-              </div>
-            )}
-          </Link>
+        <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
 
-          <div className="flex items-center gap-3">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5">
+          <div className="hidden lg:block" />
+
+          <div className="col-span-2 flex items-center justify-start lg:col-span-1 lg:justify-center">
             <Link
-              to="/products"
-              className="text-xs font-medium text-stone-600 transition hover:text-amber-900"
+              to="/store"
+              onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
+              aria-label="Laxmi Sri Art & Jewellers"
+              className="group inline-flex select-none flex-row items-center gap-2.5 whitespace-nowrap sm:gap-3.5"
             >
-              Catalog Admin
+              <img
+                src="/logo.png"
+                alt="Laxmi Sri Art & Jewellers emblem"
+                className="h-14 w-14 shrink-0 rounded-full border border-amber-600/35 bg-white object-contain p-0.5 shadow-2xs transition-transform duration-200 group-hover:scale-105 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]"
+              />
+              <span className="flex flex-col items-center">
+                <span className="laxmi-brand-title text-xl uppercase sm:text-3xl">
+                  LAXMI SRI
+                </span>
+
+                <span className="mt-1 flex items-center gap-2">
+                  <span className="h-[1px] w-4 bg-gradient-to-r from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
+                  <span
+                    className="laxmi-sparkle text-[9px] text-[#9b6b18] sm:text-[10px]"
+                    aria-hidden="true"
+                  >
+                    ✦
+                  </span>
+                  <span className="laxmi-brand-subtitle text-[9px] uppercase sm:text-[11px]">
+                    ART &amp; JEWELLERS
+                  </span>
+                  <span
+                    className="laxmi-sparkle text-[9px] text-[#9b6b18] sm:text-[10px]"
+                    aria-hidden="true"
+                  >
+                    ✦
+                  </span>
+                  <span className="h-[1px] w-4 bg-gradient-to-l from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
+                </span>
+              </span>
             </Link>
-            <Link
-              to="/cart"
-              className="hidden text-xs font-medium text-stone-600 transition hover:text-amber-900 sm:inline"
-            >
-              Full Cart
-            </Link>
+          </div>
+
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
+            {GOOGLE_CLIENT_ID ? (
+              <div
+                ref={googleBtnRef}
+                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full sm:h-10 sm:w-10"
+              />
+            ) : googleUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setGoogleUser(null);
+                  notify('Signed out');
+                }}
+                className="cursor-pointer rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+              >
+                {googleUser.name}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  notify('Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In')
+                }
+                aria-label="Sign in with Google"
+                title="Sign in with Google"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 sm:h-10 sm:w-10"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.11C3.19 21.3 7.26 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.21A11.97 11.97 0 0 0 0 12c0 1.93.46 3.76 1.21 5.39l4.07-3.11z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.19 2.7 1.21 6.61l4.07 3.11c.95-2.85 3.6-4.97 6.72-4.97z"
+                  />
+                </svg>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={() => setIsCartOpen(true)}
-              className="group inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3.5 py-2 text-xs font-medium text-amber-50 shadow-sm transition hover:bg-amber-800 sm:text-sm whitespace-nowrap cursor-pointer"
+              onClick={onOpenCart}
+              className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 sm:px-4 sm:py-2 sm:text-sm"
             >
-              <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform group-hover:scale-110" />
-              <span>Cart</span>
+              <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
+              <span className="hidden xs:inline sm:inline">Cart</span>
               <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
                 {totalCount}
               </span>
             </button>
           </div>
         </div>
+
+        <nav
+          ref={navRef}
+          aria-label="Jewellery Types"
+          className="relative z-40 border-t border-amber-900/10 bg-white/95"
+        >
+          <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center justify-start gap-1.5 overflow-x-auto px-3 py-2 sm:px-6 lg:justify-center">
+            <button
+              type="button"
+              onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+                selectedType === 'ALL'
+                  ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
+                  : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
+              }`}
+            >
+              All Jewellery
+            </button>
+
+            {navGroups.map(({ type, subtypes }) => {
+              const safeSubtypes = Array.isArray(subtypes) ? subtypes : [];
+              const isActiveType =
+                String(selectedType).toLowerCase() === String(type).toLowerCase();
+              const isOpen = openMenuType === type;
+
+              return (
+                <div key={type} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={(e) => handleToggleTypeMenu(e, type)}
+                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+                      isActiveType || isOpen
+                        ? 'border-amber-700 bg-amber-50 text-amber-900'
+                        : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/60 hover:text-amber-900'
+                    }`}
+                  >
+                    <span>{type}</span>
+                    {safeSubtypes.length > 0 && (
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 text-amber-700 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </nav>
+
+        <div className="border-t border-amber-900/10 bg-[#FAF7F2]/90">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2 sm:px-6 lg:flex-row lg:items-center">
+            <div className="flex shrink-0 items-center gap-2 lg:w-[340px] xl:w-[380px]">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => updateParam('q', e.target.value, '')}
+                  placeholder="Search rings, necklaces, SKUs..."
+                  className="w-full rounded-full border border-stone-200 bg-white py-1.5 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen((v) => !v)}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
+                aria-expanded={mobileFiltersOpen}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
+                <span>Filters</span>
+                {activeFacetCount > 0 && (
+                  <span className="rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {activeFacetCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div
+              className={`${
+                mobileFiltersOpen ? 'flex' : 'hidden'
+              } flex-1 flex-col flex-wrap items-stretch gap-2 sm:flex-row sm:items-center lg:flex`}
+            >
+              <select
+                aria-label="Filter by price"
+                value={priceFilter}
+                onChange={(e) => updateParam('price', e.target.value)}
+                className="min-w-[140px] flex-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+              >
+                <option value="ALL">Price: All</option>
+                <option value="UNDER_1000">Under ₹1,000</option>
+                <option value="1000_3000">₹1,000 – ₹3,000</option>
+                <option value="3000_5000">₹3,000 – ₹5,000</option>
+                <option value="ABOVE_5000">Above ₹5,000</option>
+              </select>
+
+              <select
+                aria-label="Filter by color"
+                value={colorFilter}
+                onChange={(e) => updateParam('color', e.target.value)}
+                className="min-w-[150px] flex-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+              >
+                {colorOptions.map((c) => (
+                  <option key={c} value={c}>
+                    {c === 'ALL' ? 'Color / Finish: All' : c}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter by size"
+                value={sizeFilter}
+                onChange={(e) => updateParam('size', e.target.value)}
+                className="min-w-[130px] flex-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+              >
+                {sizeOptions.map((s) => (
+                  <option key={s} value={s}>
+                    {s === 'ALL' ? 'Size: All' : s}
+                  </option>
+                ))}
+              </select>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </header>
 
-      <CartModal
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-      />
+      {activeDropdownGroup &&
+        dropdownSubtypes.length > 0 &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{ top: `${menuPos.top}px`, left: `${menuPos.left}px` }}
+            className="fixed z-[9999] w-60 rounded-xl border border-amber-900/15 bg-white p-1.5 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => handleSelectTypeFilter(activeDropdownGroup.type, 'ALL')}
+              className={`w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-bold tracking-wide transition ${
+                String(selectedType).toLowerCase() ===
+                  String(activeDropdownGroup.type).toLowerCase() &&
+                selectedSubType === 'ALL'
+                  ? 'bg-amber-700 text-white'
+                  : 'text-amber-900 hover:bg-amber-50'
+              }`}
+            >
+              All {activeDropdownGroup.type}
+            </button>
+
+            <div className="my-1 border-t border-stone-100" />
+
+            <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+              {dropdownSubtypes.map((sub) => {
+                const isActiveSub =
+                  String(selectedType).toLowerCase() ===
+                    String(activeDropdownGroup.type).toLowerCase() &&
+                  String(selectedSubType).toLowerCase() === String(sub).toLowerCase();
+
+                return (
+                  <li key={sub}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSelectTypeFilter(activeDropdownGroup.type, sub)
+                      }
+                      className={`w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-medium transition ${
+                        isActiveSub
+                          ? 'bg-amber-100 font-semibold text-amber-950'
+                          : 'text-stone-700 hover:bg-[#FAF7F2] hover:text-amber-900'
+                      }`}
+                    >
+                      {sub}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

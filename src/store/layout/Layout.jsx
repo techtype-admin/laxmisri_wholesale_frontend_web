@@ -1,20 +1,23 @@
-import Topbar from './Topbar';
-import Main from './Main';
-import Footer from './Footer';
+import { useState } from 'react';
+import { Outlet } from 'react-router-dom';
 
-export default function Layout({
-  title,
-  subtitle,
-  toast = '',
-  children,
-}) {
+import Topbar from './Topbar';
+import Footer from './Footer';
+import CartModal from '../modals/CartModal';
+
+export default function StoreLayout() {
+  const [cartOpen, setCartOpen] = useState(false);
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <Topbar />
-      <Main title={title} subtitle={subtitle} toast={toast}>
-        {children}
-      </Main>
+    <div className="min-h-screen overflow-x-clip bg-[#FAF7F2] text-stone-900">
+      <Topbar onOpenCart={() => setCartOpen(true)} />
+
+      <main className="mx-auto max-w-[1440px] space-y-4 px-3 py-4 sm:px-6 sm:py-5">
+        <Outlet />
+      </main>
+
       <Footer />
+      <CartModal isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </div>
   );
 }
