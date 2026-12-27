@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ChevronDown,
   RotateCcw,
@@ -131,6 +131,7 @@ export default function Topbar({
   sizeOptions = ['ALL'],
 }) {
   const { totalCount = 0 } = useCart() || {};
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const navGroups = useMemo(
@@ -174,10 +175,7 @@ export default function Topbar({
 
   const handleSelectTypeFilter = (nextType, nextSubType = 'ALL') => {
     setOpenMenuType(null);
-    if (propOnSelectTypeFilter) {
-      propOnSelectTypeFilter(nextType, nextSubType);
-      return;
-    }
+
     const nextParams = new URLSearchParams(searchParams);
     if (!nextType || nextType === 'ALL') {
       nextParams.delete('type');
@@ -190,7 +188,15 @@ export default function Topbar({
         nextParams.set('subtype', nextSubType);
       }
     }
-    setSearchParams(nextParams, { replace: false });
+
+    if (propOnSelectTypeFilter) {
+      propOnSelectTypeFilter(nextType, nextSubType);
+    } else {
+      setSearchParams(nextParams, { replace: false });
+    }
+
+    const qs = nextParams.toString();
+    navigate(qs ? `/store?${qs}` : '/store');
   };
 
   const activeFacetCount =
@@ -211,6 +217,7 @@ export default function Topbar({
     );
     setSearchParams(next, { replace: false });
     setOpenMenuType(null);
+    navigate('/store');
   };
 
   useEffect(() => {

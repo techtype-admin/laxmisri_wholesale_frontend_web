@@ -27,6 +27,7 @@ export default function App() {
               <Route element={<StoreLayout />}>
                 <Route path="/store" element={<Store />} />
                 <Route path="/product/:sku" element={<ProductDetail />} />
+                <Route path="/product/:sku" element={<ProductDetail />} />
               </Route>
 
               <Route path="/login" element={<Login />} />
