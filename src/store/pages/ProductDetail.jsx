@@ -9,6 +9,7 @@ import {
   ExternalLink,
   FolderOpen,
   Gem,
+  Play,
   RotateCcw,
   Share2,
   ShoppingBag,
@@ -139,13 +140,67 @@ const toSafeExternalUrl = (raw) => {
   }
 };
 
+const normalizeUrlList = (raw) => {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string' && raw.trim()) {
+    return raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+};
+
+const toYouTubeEmbedUrl = (safeUrl) => {
+  try {
+    const u = new URL(safeUrl);
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    let id = '';
+    if (host === 'youtu.be') {
+      id = u.pathname.replace(/^\/+/, '').split('/')[0];
+    } else if (host.endsWith('youtube.com')) {
+      if (u.pathname === '/watch') id = u.searchParams.get('v') || '';
+      else if (u.pathname.startsWith('/shorts/')) id = u.pathname.split('/')[2] || '';
+      else if (u.pathname.startsWith('/embed/')) id = u.pathname.split('/')[2] || '';
+    }
+    return id ? `https://www.youtube.com/embed/${encodeURIComponent(id)}` : '';
+  } catch {
+    return '';
+  }
+};
+
+const toGoogleDriveEmbedUrl = (safeUrl) => {
+  try {
+    const u = new URL(safeUrl);
+    if (!u.hostname.toLowerCase().includes('drive.google.com')) return '';
+    const fileMatch = u.pathname.match(/\/file\/d\/([^/]+)/);
+    const id = fileMatch?.[1] || u.searchParams.get('id') || '';
+    return id ? `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview` : '';
+  } catch {
+    return '';
+  }
+};
+
+const toInstagramEmbedUrl = (safeUrl) => {
+  try {
+    const u = new URL(safeUrl);
+    if (!u.hostname.toLowerCase().includes('instagram.com')) return '';
+    const match = u.pathname.match(/\/(reel|reels|p|tv)\/([^/]+)/i);
+    if (!match) return '';
+    const kind = match[1].toLowerCase() === 'reels' ? 'reel' : match[1].toLowerCase();
+    return `https://www.instagram.com/${kind}/${encodeURIComponent(match[2])}/embed`;
+  } catch {
+    return '';
+  }
+};
+
 export default function ProductDetail() {
   const { sku } = useParams();
   const navigate = useNavigate();
   const { items, addToCart } = useCart();
 
   const [product, setProduct] = useState(null);
-  const [activeImg, setActiveImg] = useState('');
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [brokenImages, setBrokenImages] = useState({});
   const [qty, setQty] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -185,8 +240,7 @@ export default function ProductDetail() {
         const item = res?.data;
         if (!active) return;
         setProduct(item || null);
-        const imgs = getCustomerImages(item);
-        setActiveImg(imgs[0] || '');
+        setActiveMediaIdx(0);
         setBrokenImages({});
         setQty(1);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -276,8 +330,68 @@ export default function ProductDetail() {
     return filtered.filter((url) => !brokenImages[url]);
   }, [product, brokenImages]);
 
-  const currentImg =
-    activeImg && images.includes(activeImg) ? activeImg : images[0] || '';
+  const videoItems = useMemo(() => {
+    if (!product) return [];
+    const list = [];
+
+    normalizeUrlList(product.youtubeVideoUrl).forEach((raw, i) => {
+      const url = toSafeExternalUrl(raw);
+      if (!url) return;
+      list.push({
+        id: `yt-${i}`,
+        kind: 'video',
+        platform: 'YouTube',
+        shortLabel: `YT ${i + 1}`,
+        label: `YouTube Video ${i + 1}`,
+        url,
+        embedUrl: toYouTubeEmbedUrl(url),
+      });
+    });
+
+    normalizeUrlList(product.instagramVideUrl).forEach((raw, i) => {
+      const url = toSafeExternalUrl(raw);
+      if (!url) return;
+      list.push({
+        id: `ig-${i}`,
+        kind: 'video',
+        platform: 'Instagram',
+        shortLabel: `IG ${i + 1}`,
+        label: `Instagram Reel ${i + 1}`,
+        url,
+        embedUrl: toInstagramEmbedUrl(url),
+      });
+    });
+
+    normalizeUrlList(product.googledriveVideoUrl).forEach((raw, i) => {
+      const url = toSafeExternalUrl(raw);
+      if (!url) return;
+      list.push({
+        id: `gd-${i}`,
+        kind: 'video',
+        platform: 'Google Drive',
+        shortLabel: `Drive ${i + 1}`,
+        label: `Drive Video ${i + 1}`,
+        url,
+        embedUrl: toGoogleDriveEmbedUrl(url),
+      });
+    });
+
+    return list;
+  }, [product]);
+
+  // Images first, followed by videos inside the same gallery
+  const mediaItems = useMemo(() => {
+    const imageEntries = images.map((url, idx) => ({
+      id: `img-${idx}-${url}`,
+      kind: 'image',
+      url,
+      label: `Image ${idx + 1}`,
+    }));
+    return [...imageEntries, ...videoItems];
+  }, [images, videoItems]);
+
+  const activeMedia = mediaItems[activeMediaIdx] || mediaItems[0] || null;
+  const currentImg = activeMedia?.kind === 'image' ? activeMedia.url : '';
 
   const cartItem = useMemo(
     () => items.find((item) => item.sku === product?.sku) || null,
@@ -315,9 +429,10 @@ export default function ProductDetail() {
 
   const stepImage = (dir) => {
     if (images.length <= 1) return;
-    const idx = Math.max(0, images.indexOf(currentImg));
-    const nextIdx = (idx + dir + images.length) % images.length;
-    setActiveImg(images[nextIdx]);
+    const currentImageIndex = Math.max(0, images.indexOf(currentImg));
+    const nextImageIndex =
+      (currentImageIndex + dir + images.length) % images.length;
+    setActiveMediaIdx(nextImageIndex);
     resetZoom();
   };
 
@@ -471,39 +586,12 @@ export default function ProductDetail() {
     ? product.collections.filter(Boolean)
     : [];
 
-  const catalogLinks = (
-    Array.isArray(product.googledriveCatalogUrl)
-      ? product.googledriveCatalogUrl
-      : product.googledriveCatalogUrl
-      ? [product.googledriveCatalogUrl]
-      : []
-  )
+  const catalogLinks = normalizeUrlList(product.googledriveCatalogUrl)
     .map((raw, i) => ({
       label: `Catalog ${i + 1}`,
       url: toSafeExternalUrl(raw),
     }))
     .filter((item) => Boolean(item.url));
-
-  const videoLinks = [
-    ...(Array.isArray(product.instagramVideUrl)
-      ? product.instagramVideUrl.map((url, i) => ({
-          label: `Instagram Reel ${i + 1}`,
-          url: toSafeExternalUrl(url),
-        }))
-      : []),
-    ...(Array.isArray(product.youtubeVideoUrl)
-      ? product.youtubeVideoUrl.map((url, i) => ({
-          label: `YouTube Video ${i + 1}`,
-          url: toSafeExternalUrl(url),
-        }))
-      : []),
-    ...(Array.isArray(product.googledriveVideoUrl)
-      ? product.googledriveVideoUrl.map((url, i) => ({
-          label: `Drive Preview ${i + 1}`,
-          url: toSafeExternalUrl(url),
-        }))
-      : []),
-  ].filter((v) => Boolean(v.url));
 
   const marketLinks = [
     { label: 'Amazon', url: toSafeExternalUrl(product.amazonLink) },
@@ -564,77 +652,151 @@ export default function ProductDetail() {
       )}
 
       <div className="grid grid-cols-1 gap-6 rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-7 lg:grid-cols-12 lg:gap-8">
-        {/* Gallery */}
+        {/* Gallery Section (images + videos inside the gallery frame & strip) */}
         <div className="space-y-3 lg:col-span-6">
-          <div
-            onClick={openZoomModal}
-            role={currentImg ? 'button' : undefined}
-            tabIndex={currentImg ? 0 : undefined}
-            onKeyDown={(e) => {
-              if (!currentImg) return;
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openZoomModal();
-              }
-            }}
-            aria-label={currentImg ? `Zoom ${title}` : undefined}
-            className={`group relative aspect-square max-h-[540px] w-full overflow-hidden rounded-2xl border border-amber-900/10 bg-[#F4EFE6] ${
-              currentImg ? 'cursor-zoom-in' : ''
-            }`}
-          >
-            {currentImg ? (
-              <img
-                src={currentImg}
-                alt={title}
-                onError={() =>
-                  setBrokenImages((prev) => ({ ...prev, [currentImg]: true }))
+          {activeMedia?.kind === 'video' ? (
+            <div
+              className={`relative w-full overflow-hidden rounded-2xl border border-amber-900/10 ${
+                activeMedia.platform === 'Instagram'
+                  ? 'flex aspect-[4/5] max-h-[620px] items-center justify-center bg-[#FAF7F2]'
+                  : 'aspect-square max-h-[540px] bg-stone-950'
+              }`}
+            >
+              {activeMedia.embedUrl ? (
+                <iframe
+                  key={activeMedia.embedUrl}
+                  src={activeMedia.embedUrl}
+                  title={activeMedia.label}
+                  scrolling={
+                    activeMedia.platform === 'Instagram' ? 'no' : 'yes'
+                  }
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  loading="lazy"
+                  className={
+                    activeMedia.platform === 'Instagram'
+                      ? 'h-full w-full max-w-[400px] border-0 bg-white'
+                      : 'h-full w-full border-0'
+                  }
+                />
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-amber-100">
+                  <Video className="h-8 w-8 text-amber-300" />
+                  <p className="text-sm font-medium">{activeMedia.label}</p>
+                  <a
+                    href={activeMedia.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
+                  >
+                    Open Video
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              )}
+
+              <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-stone-950/80 px-2.5 py-1 text-xs font-medium text-amber-100 backdrop-blur-xs">
+                {activeMediaIdx + 1} / {mediaItems.length}
+              </span>
+            </div>
+          ) : (
+            <div
+              onClick={openZoomModal}
+              role={currentImg ? 'button' : undefined}
+              tabIndex={currentImg ? 0 : undefined}
+              onKeyDown={(e) => {
+                if (!currentImg) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openZoomModal();
                 }
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              />
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-stone-400">
-                <Gem className="h-8 w-8 text-amber-700/40" />
-                <span>No Image Available</span>
-              </div>
-            )}
+              }}
+              aria-label={currentImg ? `Zoom ${title}` : undefined}
+              className={`group relative aspect-square max-h-[540px] w-full overflow-hidden rounded-2xl border border-amber-900/10 bg-[#F4EFE6] ${
+                currentImg ? 'cursor-zoom-in' : ''
+              }`}
+            >
+              {currentImg ? (
+                <img
+                  src={currentImg}
+                  alt={title}
+                  onError={() =>
+                    setBrokenImages((prev) => ({ ...prev, [currentImg]: true }))
+                  }
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-stone-400">
+                  <Gem className="h-8 w-8 text-amber-700/40" />
+                  <span>No Image Available</span>
+                </div>
+              )}
 
-            {currentImg && (
-              <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 opacity-90 backdrop-blur-xs transition group-hover:opacity-100">
-                <ZoomIn className="h-3.5 w-3.5 text-amber-300" />
-                Click to zoom
-              </span>
-            )}
+              {currentImg && (
+                <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 opacity-90 backdrop-blur-xs transition group-hover:opacity-100">
+                  <ZoomIn className="h-3.5 w-3.5 text-amber-300" />
+                  Click to zoom
+                </span>
+              )}
 
-            {images.length > 1 && (
-              <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 backdrop-blur-xs">
-                {Math.max(1, images.indexOf(currentImg) + 1)} / {images.length}
-              </span>
-            )}
-          </div>
+              {mediaItems.length > 1 && (
+                <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 backdrop-blur-xs">
+                  {activeMediaIdx + 1} / {mediaItems.length}
+                </span>
+              )}
+            </div>
+          )}
 
-          {images.length > 1 && (
+          {mediaItems.length > 1 && (
             <div className="flex flex-wrap gap-2.5">
-              {images.map((url, idx) => (
-                <button
-                  key={`${url}-${idx}`}
-                  type="button"
-                  onClick={() => setActiveImg(url)}
-                  className={`h-16 w-16 cursor-pointer overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-20 ${
-                    currentImg === url
-                      ? 'border-amber-700 ring-2 ring-amber-500/20'
-                      : 'border-stone-200 opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <img
-                    src={url}
-                    alt={`${title} thumbnail ${idx + 1}`}
-                    onError={() =>
-                      setBrokenImages((prev) => ({ ...prev, [url]: true }))
-                    }
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
+              {mediaItems.map((item, idx) => {
+                const isSelected = activeMediaIdx === idx;
+                if (item.kind === 'video') {
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveMediaIdx(idx)}
+                      title={item.label}
+                      className={`flex h-16 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 bg-stone-900 px-2 text-amber-100 transition sm:h-20 sm:w-24 ${
+                        isSelected
+                          ? 'border-amber-500 ring-2 ring-amber-500/25'
+                          : 'border-stone-700 opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      <Play className="h-4 w-4 fill-amber-400 text-amber-400" />
+                      <span className="line-clamp-1 text-[10px] font-semibold">
+                        {item.shortLabel}
+                      </span>
+                    </button>
+                  );
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveMediaIdx(idx)}
+                    className={`h-16 w-16 cursor-pointer overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-20 ${
+                      isSelected
+                        ? 'border-amber-700 ring-2 ring-amber-500/20'
+                        : 'border-stone-200 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={item.url}
+                      alt={`${title} thumbnail ${idx + 1}`}
+                      onError={() =>
+                        setBrokenImages((prev) => ({
+                          ...prev,
+                          [item.url]: true,
+                        }))
+                      }
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -820,25 +982,30 @@ export default function ProductDetail() {
               </button>
             </div>
 
-            {videoLinks.length > 0 && (
+            {videoItems.length > 0 && (
               <div className="pt-2">
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
                   Showcase Videos
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {videoLinks.map((vid) => (
-                    <a
-                      key={`${vid.url}-${vid.label}`}
-                      href={vid.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-700/25 bg-amber-50/60 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
-                    >
-                      <Video className="h-3.5 w-3.5 text-amber-700" />
-                      {vid.label}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  ))}
+                  {videoItems.map((vid) => {
+                    const mediaIndex = mediaItems.findIndex(
+                      (m) => m.id === vid.id
+                    );
+                    return (
+                      <button
+                        key={vid.id}
+                        type="button"
+                        onClick={() => {
+                          if (mediaIndex >= 0) setActiveMediaIdx(mediaIndex);
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-700/25 bg-amber-50/60 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                      >
+                        <Video className="h-3.5 w-3.5 text-amber-700" />
+                        {vid.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1074,7 +1241,7 @@ export default function ProductDetail() {
                     key={`zoom-thumb-${url}-${idx}`}
                     type="button"
                     onClick={() => {
-                      setActiveImg(url);
+                      setActiveMediaIdx(idx);
                       resetZoom();
                     }}
                     className={`h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition sm:h-14 sm:w-14 ${

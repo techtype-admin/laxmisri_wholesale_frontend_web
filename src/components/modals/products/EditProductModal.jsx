@@ -104,13 +104,13 @@ export default function EditProductModal({ product, onClose, onUpdated }) {
       meshoLink: product.meshoLink || '',
       instagramVideUrl: Array.isArray(product.instagramVideUrl)
         ? product.instagramVideUrl.join(', ')
-        : '',
+        : product.instagramVideUrl || '',
       youtubeVideoUrl: Array.isArray(product.youtubeVideoUrl)
         ? product.youtubeVideoUrl.join(', ')
-        : '',
+        : product.youtubeVideoUrl || '',
       googledriveVideoUrl: Array.isArray(product.googledriveVideoUrl)
         ? product.googledriveVideoUrl.join(', ')
-        : '',
+        : product.googledriveVideoUrl || '',
       googledriveCatalogUrl: Array.isArray(product.googledriveCatalogUrl)
         ? product.googledriveCatalogUrl.join(', ')
         : product.googledriveCatalogUrl || '',
@@ -503,19 +503,94 @@ export default function EditProductModal({ product, onClose, onUpdated }) {
             </div>
           </div>
 
-          {/* Google Drive Catalog Links */}
-          <div>
-            <label className={labelClass}>
-              Google Drive Catalog Links (comma-separated)
-            </label>
-            <input
-              type="text"
-              name="googledriveCatalogUrl"
-              value={form.googledriveCatalogUrl}
-              onChange={handleChange}
-              placeholder="https://drive.google.com/drive/folders/..."
-              className={inputClass}
-            />
+          {/* Media & Video URLs */}
+          <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-800/30">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Video &amp; Catalog URLs (comma-separated)
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className={labelClass}>YouTube Video URLs</label>
+                <input
+                  type="text"
+                  name="youtubeVideoUrl"
+                  value={form.youtubeVideoUrl}
+                  onChange={handleChange}
+                  placeholder="https://youtube.com/watch?v=... or https://youtu.be/..."
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Instagram Video URLs</label>
+                <input
+                  type="text"
+                  name="instagramVideUrl"
+                  value={form.instagramVideUrl}
+                  onChange={handleChange}
+                  placeholder="https://www.instagram.com/reel/..."
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Google Drive Video URLs</label>
+                <input
+                  type="text"
+                  name="googledriveVideoUrl"
+                  value={form.googledriveVideoUrl}
+                  onChange={handleChange}
+                  placeholder="https://drive.google.com/file/d/..."
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Google Drive Catalog URLs</label>
+                <input
+                  type="text"
+                  name="googledriveCatalogUrl"
+                  value={form.googledriveCatalogUrl}
+                  onChange={handleChange}
+                  placeholder="https://drive.google.com/drive/folders/..."
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Marketplace Links */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className={labelClass}>Amazon Link</label>
+              <input
+                type="url"
+                name="amazonLink"
+                value={form.amazonLink}
+                onChange={handleChange}
+                placeholder="https://www.amazon.in/dp/..."
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Flipkart Link</label>
+              <input
+                type="url"
+                name="flipkartLink"
+                value={form.flipkartLink}
+                onChange={handleChange}
+                placeholder="https://www.flipkart.com/..."
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Meesho Link</label>
+              <input
+                type="url"
+                name="meshoLink"
+                value={form.meshoLink}
+                onChange={handleChange}
+                placeholder="https://www.meesho.com/..."
+                className={inputClass}
+              />
+            </div>
           </div>
 
           {/* Add Images Input */}
@@ -529,7 +604,7 @@ export default function EditProductModal({ product, onClose, onUpdated }) {
               multiple
               disabled={imageItems.length >= 5}
               onChange={handleAddFiles}
-              className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200 disabled:opacity-50 dark:text-slate-400 dark:file:bg-slate-800 dark:file:text-slate-200 dark:hover:file:bg-slate-700"
+              className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200 disabled:opacity-50 dark:text-slate-400 dark:file:bg-slate-800 dark:file:text-slate-200 dark:hover:bg-slate-700"
             />
           </div>
 
