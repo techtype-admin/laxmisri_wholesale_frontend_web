@@ -1,15 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   FolderOpen,
   Gem,
+  RotateCcw,
   Share2,
   ShoppingBag,
   Sparkles,
   Video,
+  X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { getProductBySku } from '../../services/api.js';
 import {
@@ -19,7 +26,9 @@ import {
 } from '../context/CartContext.jsx';
 import LaxmiLoader from '../components/LaxmiLoader.jsx';
 
-
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3.5;
+const ZOOM_STEP = 0.5;
 
 function buildProductShareUrl(sku) {
   return `${window.location.origin}/product/${encodeURIComponent(sku)}`;
@@ -99,6 +108,12 @@ export default function ProductDetail() {
   const [copied, setCopied] = useState(false);
   const [added, setAdded] = useState(false);
 
+  // Lightbox / Zoom Modal state
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomScale, setZoomScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0 });
+
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
@@ -138,12 +153,6 @@ export default function ProductDetail() {
     }
   }, [product]);
 
-  const showToast = (msg) => {
-    setToast(msg);
-    window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(''), 2500);
-  };
-
   const images = useMemo(() => {
     const filtered = getCustomerImages(product);
     return filtered.filter((url) => !brokenImages[url]);
@@ -152,10 +161,70 @@ export default function ProductDetail() {
   const currentImg =
     activeImg && images.includes(activeImg) ? activeImg : images[0] || '';
 
+  const resetZoom = () => {
+    setZoomScale(1);
+    setPan({ x: 0, y: 0 });
+    dragRef.current.active = false;
+  };
+
+  const openZoomModal = () => {
+    if (!currentImg) return;
+    resetZoom();
+    setZoomOpen(true);
+  };
+
+  const closeZoomModal = () => {
+    setZoomOpen(false);
+    resetZoom();
+  };
+
+  const setZoomClamped = (nextZoom) => {
+    const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(nextZoom.toFixed(2))));
+    setZoomScale(clamped);
+    if (clamped <= 1) {
+      setPan({ x: 0, y: 0 });
+    }
+  };
+
+  const stepImage = (dir) => {
+    if (images.length <= 1) return;
+    const idx = Math.max(0, images.indexOf(currentImg));
+    const nextIdx = (idx + dir + images.length) % images.length;
+    setActiveImg(images[nextIdx]);
+    resetZoom();
+  };
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeZoomModal();
+      if (e.key === '+' || e.key === '=') setZoomClamped(zoomScale + ZOOM_STEP);
+      if (e.key === '-') setZoomClamped(zoomScale - ZOOM_STEP);
+      if (e.key === '0') resetZoom();
+      if (e.key === 'ArrowLeft') stepImage(-1);
+      if (e.key === 'ArrowRight') stepImage(1);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [zoomOpen, zoomScale, currentImg, images]);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(''), 2500);
+  };
+
   if (loading) {
     return (
       <div className="rounded-2xl border border-amber-900/10 bg-white py-12 shadow-sm">
-        
         <LaxmiLoader
           src="/logo.png"
           label="Loading piece details..."
@@ -251,9 +320,33 @@ export default function ProductDetail() {
     window.setTimeout(() => setCopied(false), 1600);
   };
 
+  const handlePointerDown = (e) => {
+    if (zoomScale <= 1) return;
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: pan.x,
+      originY: pan.y,
+    };
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    setPan({
+      x: dragRef.current.originX + dx,
+      y: dragRef.current.originY + dy,
+    });
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current.active = false;
+  };
+
   return (
     <div className="space-y-4">
-     
       {toast && (
         <div className="flex items-center gap-2 rounded-xl border border-amber-300/80 bg-stone-900 px-4 py-3 text-xs font-medium text-amber-100 shadow-lg sm:text-sm">
           <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
@@ -264,7 +357,22 @@ export default function ProductDetail() {
       <div className="grid grid-cols-1 gap-6 rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-7 lg:grid-cols-12 lg:gap-8">
         {/* Gallery */}
         <div className="space-y-3 lg:col-span-6">
-          <div className="relative aspect-square max-h-[540px] w-full overflow-hidden rounded-2xl border border-amber-900/10 bg-[#F4EFE6]">
+          <div
+            onClick={openZoomModal}
+            role={currentImg ? 'button' : undefined}
+            tabIndex={currentImg ? 0 : undefined}
+            onKeyDown={(e) => {
+              if (!currentImg) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openZoomModal();
+              }
+            }}
+            aria-label={currentImg ? `Zoom ${title}` : undefined}
+            className={`group relative aspect-square max-h-[540px] w-full overflow-hidden rounded-2xl border border-amber-900/10 bg-[#F4EFE6] ${
+              currentImg ? 'cursor-zoom-in' : ''
+            }`}
+          >
             {currentImg ? (
               <img
                 src={currentImg}
@@ -272,7 +380,7 @@ export default function ProductDetail() {
                 onError={() =>
                   setBrokenImages((prev) => ({ ...prev, [currentImg]: true }))
                 }
-                className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-stone-400">
@@ -281,8 +389,15 @@ export default function ProductDetail() {
               </div>
             )}
 
+            {currentImg && (
+              <span className="pointer-events-none absolute left-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 opacity-90 backdrop-blur-xs transition group-hover:opacity-100">
+                <ZoomIn className="h-3.5 w-3.5 text-amber-300" />
+                Click to zoom
+              </span>
+            )}
+
             {images.length > 1 && (
-              <span className="absolute bottom-3 right-3 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 backdrop-blur-xs">
+              <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 backdrop-blur-xs">
                 {Math.max(1, images.indexOf(currentImg) + 1)} / {images.length}
               </span>
             )}
@@ -544,6 +659,178 @@ export default function ProductDetail() {
           </div>
         </div>
       </div>
+
+      {zoomOpen &&
+        currentImg &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${title} image zoom`}
+            onClick={closeZoomModal}
+           className="fixed inset-0 z-[9999] flex flex-col bg-stone-950/95"
+          >
+            {/* Top Controls */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-amber-50 sm:px-6"
+            >
+              <div className="min-w-0">
+                <p className="truncate font-serif text-sm font-semibold sm:text-base">
+                  {title}
+                </p>
+                <p className="text-xs text-amber-200/75">
+                  SKU: {product.sku}
+                  {images.length > 1
+                    ? ` • ${Math.max(1, images.indexOf(currentImg) + 1)} / ${images.length}`
+                    : ''}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => setZoomClamped(zoomScale - ZOOM_STEP)}
+                  disabled={zoomScale <= MIN_ZOOM}
+                  aria-label="Zoom out"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-50 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ZoomOut className="h-4 w-4" />
+                </button>
+
+                <span className="min-w-[3.5rem] text-center font-mono text-xs font-semibold text-amber-200">
+                  {Math.round(zoomScale * 100)}%
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setZoomClamped(zoomScale + ZOOM_STEP)}
+                  disabled={zoomScale >= MAX_ZOOM}
+                  aria-label="Zoom in"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-50 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={resetZoom}
+                  disabled={zoomScale === 1 && pan.x === 0 && pan.y === 0}
+                  aria-label="Reset zoom"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-50 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={closeZoomModal}
+                  aria-label="Close zoom modal"
+                  className="ml-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-amber-400/30 bg-amber-600/90 text-white transition hover:bg-amber-500"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Canvas */}
+            <div
+              onWheel={(e) => {
+                e.preventDefault();
+                setZoomClamped(
+                  zoomScale + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP)
+                );
+              }}
+              className="relative flex flex-1 items-center justify-center overflow-hidden p-4 sm:p-8"
+            >
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepImage(-1);
+                    }}
+                    aria-label="Previous image"
+                    className="absolute left-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/80 text-amber-100 transition hover:bg-stone-800 sm:left-6"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepImage(1);
+                    }}
+                    aria-label="Next image"
+                    className="absolute right-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/80 text-amber-100 transition hover:bg-stone-800 sm:right-6"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+
+              <img
+                src={currentImg}
+                alt={title}
+                draggable={false}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (dragRef.current.active) return;
+                  if (zoomScale > 1) {
+                    resetZoom();
+                  } else {
+                    setZoomClamped(2);
+                  }
+                }}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                style={{
+                  transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoomScale})`,
+                }}
+                className={`max-h-[80vh] max-w-[90vw] select-none rounded-xl object-contain shadow-2xl transition-transform duration-200 ease-out ${
+                  zoomScale > 1
+                    ? 'cursor-grab active:cursor-grabbing'
+                    : 'cursor-zoom-in'
+                }`}
+              />
+            </div>
+
+            {/* Bottom Thumbnails */}
+            {images.length > 1 && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center justify-center gap-2 overflow-x-auto border-t border-white/10 px-4 py-3"
+              >
+                {images.map((url, idx) => (
+                  <button
+                    key={`zoom-thumb-${url}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveImg(url);
+                      resetZoom();
+                    }}
+                    className={`h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition sm:h-14 sm:w-14 ${
+                      currentImg === url
+                        ? 'border-amber-400 ring-2 ring-amber-400/30'
+                        : 'border-white/15 opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={url}
+                      alt={`${title} zoom thumbnail ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
