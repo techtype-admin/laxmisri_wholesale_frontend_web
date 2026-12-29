@@ -567,44 +567,7 @@ export default function Store() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5 border-t border-amber-900/10 bg-[#FAF7F2]/70 p-2.5 sm:flex-row sm:gap-2 sm:p-3">
-                  <button
-                    type="button"
-                    disabled={stock <= 0}
-                    onClick={() => handleAddToCart(product)}
-                    className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
-                      isAdded
-                        ? 'bg-emerald-700 text-white'
-                        : 'bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-2xs hover:from-amber-800 hover:to-amber-700'
-                    }`}
-                  >
-                    {isAdded ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 shrink-0" />
-                        <span>Added</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-                        <span>Add to Cart</span>
-                      </>
-                    )}
-                  </button>
-
-                  {/* <button
-                    type="button"
-                    onClick={() => handleShare(product)}
-                    aria-label={`Share ${product.sku}`}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-700 transition hover:border-amber-600 hover:text-amber-800"
-                  >
-                    {isShared ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-700" />
-                    ) : (
-                      <Share2 className="h-3.5 w-3.5" />
-                    )}
-                    <span>{isShared ? 'Copied' : 'Share'}</span>
-                  </button> */}
-                </div>
+                
               </article>
             );
           })}

@@ -1,11 +1,25 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
-import { X, ShoppingBag, Trash2, Minus, Plus, Sparkles, User } from 'lucide-react';
+import {
+  X,
+  ShoppingBag,
+  Trash2,
+  Minus,
+  Plus,
+  Sparkles,
+  User,
+  MessageCircle,
+} from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
-export default function CartModal({ isOpen, onClose, user = null }) {
-  const navigate = useNavigate();
+const DEFAULT_STORE_WHATSAPP = '919550898954'; // Replace with store WhatsApp number (country code + number)
+
+export default function CartModal({
+  isOpen,
+  onClose,
+  user = null,
+  storePhone = DEFAULT_STORE_WHATSAPP,
+}) {
   const { items, totalCount, subtotal, updateQty, removeFromCart, clearCart } =
     useCart();
 
@@ -25,14 +39,38 @@ export default function CartModal({ isOpen, onClose, user = null }) {
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  const handleFullCart = () => {
-    onClose();
-    navigate('/cart');
-  };
+  const handleWhatsAppCheckout = () => {
+    if (items.length === 0) return;
 
-  const handleCheckout = () => {
-    onClose();
-    navigate('/checkout');
+    const cleanPhone = String(storePhone).replace(/\D/g, '');
+    const customerName = user?.name || 'Guest';
+    const customerEmail = user?.email ? ` (${user.email})` : '';
+
+    const itemLines = items.map((item, idx) => {
+      const title = item.productName || item.name || item.sku;
+      const qty = Number(item.qty || 0);
+      const price = Number(item.price || 0);
+      const lineTotal = price * qty;
+
+      return `${idx + 1}. *${title}*\n   SKU: ${item.sku}\n   Qty: ${qty} × ₹${price.toLocaleString('en-IN')} = ₹${lineTotal.toLocaleString('en-IN')}`;
+    });
+
+    const message = [
+      'Hello! I would like to place an order / check availability for the following jewellery:',
+      '',
+      `*Customer:* ${customerName}${customerEmail}`,
+      `*Total Items:* ${totalCount}`,
+      '',
+      '*Order Details:*',
+      ...itemLines,
+      '',
+      `*Subtotal:* ₹${Number(subtotal || 0).toLocaleString('en-IN')}`,
+      '',
+      'Please confirm availability and next steps.',
+    ].join('\n');
+
+    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   return createPortal(
@@ -67,7 +105,7 @@ export default function CartModal({ isOpen, onClose, user = null }) {
             type="button"
             onClick={onClose}
             aria-label="Close cart modal"
-            className="shrink-0 rounded-xl border border-stone-200 bg-[#FAF7F2] p-2 text-stone-600 transition hover:border-amber-600 hover:text-amber-900 cursor-pointer"
+            className="shrink-0 cursor-pointer rounded-xl border border-stone-200 bg-[#FAF7F2] p-2 text-stone-600 transition hover:border-amber-600 hover:text-amber-900"
           >
             <X className="h-4 w-4" />
           </button>
@@ -80,11 +118,16 @@ export default function CartModal({ isOpen, onClose, user = null }) {
             <span className="truncate">
               {user?.name ? (
                 <>
-                  Purchasing as <strong className="font-semibold text-stone-900">{user.name}</strong>
+                  Purchasing as{' '}
+                  <strong className="font-semibold text-stone-900">
+                    {user.name}
+                  </strong>
                 </>
               ) : (
                 <>
-                  Purchasing as <strong className="font-semibold text-stone-900">Guest</strong> (details at checkout)
+                  Purchasing as{' '}
+                  <strong className="font-semibold text-stone-900">Guest</strong>{' '}
+                  (details at checkout)
                 </>
               )}
             </span>
@@ -142,7 +185,7 @@ export default function CartModal({ isOpen, onClose, user = null }) {
                         type="button"
                         onClick={() => removeFromCart(item.sku)}
                         aria-label={`Remove ${title}`}
-                        className="shrink-0 rounded-lg p-1 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="shrink-0 cursor-pointer rounded-lg p-1 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -158,7 +201,7 @@ export default function CartModal({ isOpen, onClose, user = null }) {
                           type="button"
                           onClick={() => updateQty(item.sku, item.qty - 1)}
                           aria-label="Decrease quantity"
-                          className="p-1.5 text-stone-700 transition hover:text-amber-800 cursor-pointer"
+                          className="cursor-pointer p-1.5 text-stone-700 transition hover:text-amber-800"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
@@ -170,7 +213,7 @@ export default function CartModal({ isOpen, onClose, user = null }) {
                           disabled={atMaxStock}
                           onClick={() => updateQty(item.sku, item.qty + 1)}
                           aria-label="Increase quantity"
-                          className="p-1.5 text-stone-700 transition hover:text-amber-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                          className="cursor-pointer p-1.5 text-stone-700 transition hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-35"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
@@ -205,24 +248,18 @@ export default function CartModal({ isOpen, onClose, user = null }) {
             <div className="flex gap-2.5">
               <button
                 type="button"
-                onClick={handleFullCart}
-                className="flex-1 rounded-xl border border-stone-300 bg-[#FAF7F2] px-3 py-2.5 text-xs font-semibold text-stone-800 transition hover:border-amber-600 hover:text-amber-900 cursor-pointer"
+                onClick={handleWhatsAppCheckout}
+                className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-emerald-700 hover:to-green-700"
               >
-                View Cart
-              </button>
-              <button
-                type="button"
-                onClick={handleCheckout}
-                className="flex-1 rounded-xl bg-gradient-to-r from-amber-700 to-amber-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-amber-800 hover:to-amber-700 cursor-pointer"
-              >
-                Checkout
+                <MessageCircle className="h-4 w-4" />
+                Checkout with store using WhatsApp
               </button>
             </div>
 
             <button
               type="button"
               onClick={clearCart}
-              className="w-full text-center text-xs font-medium text-stone-500 transition hover:text-rose-600 cursor-pointer"
+              className="w-full cursor-pointer text-center text-xs font-medium text-stone-500 transition hover:text-rose-600"
             >
               Clear Bag
             </button>

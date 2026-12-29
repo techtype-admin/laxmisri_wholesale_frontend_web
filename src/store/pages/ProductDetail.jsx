@@ -18,7 +18,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { getProductBySku } from '../../services/api.js';
+import { getAllProducts, getProductBySku } from '../../services/api.js';
 import {
   getAvailableStock,
   getProductTitle,
@@ -56,6 +56,12 @@ function getCustomerImages(product) {
   return list
     .map((url) => String(url || '').trim())
     .filter((url) => url && !isVerificationImage(url, product?.sku));
+}
+
+function getCategoryValue(product) {
+  return String(
+    product?.ProductCategory || product?.category || product?.productType || ''
+  ).trim();
 }
 
 async function shareProductLink(product, onFeedback) {
@@ -96,7 +102,7 @@ const toSafeExternalUrl = (raw) => {
 export default function ProductDetail() {
   const { sku } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { items, addToCart } = useCart();
 
   const [product, setProduct] = useState(null);
   const [activeImg, setActiveImg] = useState('');
@@ -108,11 +114,21 @@ export default function ProductDetail() {
   const [copied, setCopied] = useState(false);
   const [added, setAdded] = useState(false);
 
+  // Similar products state
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [relatedLoading, setRelatedLoading] = useState(false);
+
   // Lightbox / Zoom Modal state
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomScale, setZoomScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0 });
+  const dragRef = useRef({
+    active: false,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+  });
 
   const toastTimerRef = useRef(null);
 
@@ -122,6 +138,7 @@ export default function ProductDetail() {
       try {
         setLoading(true);
         setError('');
+        setRelatedProducts([]);
         const res = await getProductBySku(sku);
         const item = res?.data;
         if (!active) return;
@@ -130,6 +147,7 @@ export default function ProductDetail() {
         setActiveImg(imgs[0] || '');
         setBrokenImages({});
         setQty(1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -140,6 +158,52 @@ export default function ProductDetail() {
       active = false;
     };
   }, [sku]);
+
+  // Fetch products under the same category
+  useEffect(() => {
+    if (!product) return;
+    const targetCategory = getCategoryValue(product).toLowerCase();
+    const targetType = String(product.productType || '').trim().toLowerCase();
+    if (!targetCategory && !targetType) return;
+
+    let active = true;
+    (async () => {
+      try {
+        setRelatedLoading(true);
+        const res = await getAllProducts();
+        const rawList = Array.isArray(res?.data?.products)
+          ? res.data.products
+          : Array.isArray(res?.data?.items)
+          ? res.data.items
+          : Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res)
+          ? res
+          : [];
+
+        if (!active) return;
+
+        const filtered = rawList.filter((item) => {
+          if (!item?.sku || item.sku === product.sku) return false;
+          const itemCat = getCategoryValue(item).toLowerCase();
+          const itemType = String(item.productType || '').trim().toLowerCase();
+          if (targetCategory && itemCat === targetCategory) return true;
+          if (targetType && itemType === targetType) return true;
+          return false;
+        });
+
+        setRelatedProducts(filtered.slice(0, 10));
+      } catch {
+        if (active) setRelatedProducts([]);
+      } finally {
+        if (active) setRelatedLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [product]);
 
   useEffect(() => {
     return () => {
@@ -161,6 +225,12 @@ export default function ProductDetail() {
   const currentImg =
     activeImg && images.includes(activeImg) ? activeImg : images[0] || '';
 
+  const cartItem = useMemo(
+    () => items.find((item) => item.sku === product?.sku) || null,
+    [items, product?.sku]
+  );
+  const isInBag = Boolean(cartItem && Number(cartItem.qty || 0) > 0);
+
   const resetZoom = () => {
     setZoomScale(1);
     setPan({ x: 0, y: 0 });
@@ -179,7 +249,10 @@ export default function ProductDetail() {
   };
 
   const setZoomClamped = (nextZoom) => {
-    const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(nextZoom.toFixed(2))));
+    const clamped = Math.min(
+      MAX_ZOOM,
+      Math.max(MIN_ZOOM, Number(nextZoom.toFixed(2)))
+    );
     setZoomScale(clamped);
     if (clamped <= 1) {
       setPan({ x: 0, y: 0 });
@@ -346,7 +419,7 @@ export default function ProductDetail() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {toast && (
         <div className="flex items-center gap-2 rounded-xl border border-amber-300/80 bg-stone-900 px-4 py-3 text-xs font-medium text-amber-100 shadow-lg sm:text-sm">
           <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
@@ -390,7 +463,7 @@ export default function ProductDetail() {
             )}
 
             {currentImg && (
-              <span className="pointer-events-none absolute left-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 opacity-90 backdrop-blur-xs transition group-hover:opacity-100">
+              <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 opacity-90 backdrop-blur-xs transition group-hover:opacity-100">
                 <ZoomIn className="h-3.5 w-3.5 text-amber-300" />
                 Click to zoom
               </span>
@@ -472,8 +545,8 @@ export default function ProductDetail() {
               </span>
             </div>
 
-            {(color || size || product.productType) && (
-              <dl className="grid grid-cols-2 gap-3 rounded-xl border border-amber-900/10 bg-[#FAF7F2] p-3.5 text-xs sm:grid-cols-3">
+            {(color || size || product.productType || catalogLinks.length > 0) && (
+              <dl className="grid grid-cols-2 gap-3 rounded-xl border border-amber-900/10 bg-[#FAF7F2] p-3.5 text-xs sm:grid-cols-4">
                 {product.productType && (
                   <div>
                     <dt className="uppercase tracking-wider text-stone-500">
@@ -501,6 +574,28 @@ export default function ProductDetail() {
                     </dt>
                     <dd className="mt-0.5 font-semibold text-stone-900">
                       {size}
+                    </dd>
+                  </div>
+                )}
+                {catalogLinks.length > 0 && (
+                  <div>
+                    <dt className="uppercase tracking-wider text-stone-500">
+                      Catalog
+                    </dt>
+                    <dd className="mt-0.5 flex flex-wrap gap-1.5">
+                      {catalogLinks.map((cat) => (
+                        <a
+                          key={`${cat.url}-${cat.label}`}
+                          href={cat.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-amber-800 underline decoration-amber-700/40 underline-offset-2 transition hover:text-amber-950"
+                        >
+                          <FolderOpen className="h-3.5 w-3.5 text-amber-700" />
+                          {cat.label}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ))}
                     </dd>
                   </div>
                 )}
@@ -548,15 +643,15 @@ export default function ProductDetail() {
                 disabled={stock <= 0}
                 onClick={handleAddToCart}
                 className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                  added
-                    ? 'bg-emerald-700 text-white'
+                  added || isInBag
+                    ? 'bg-emerald-700 text-white hover:bg-emerald-800'
                     : 'bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm hover:from-amber-800 hover:to-amber-700'
                 }`}
               >
-                {added ? (
+                {added || isInBag ? (
                   <>
                     <Check className="h-4 w-4" />
-                    Added to Bag
+                    {added ? 'Added to Bag' : `Added to Bag (${cartItem.qty})`}
                   </>
                 ) : (
                   <>
@@ -588,29 +683,6 @@ export default function ProductDetail() {
                 {copied ? 'Copied' : 'Share'}
               </button>
             </div>
-
-            {catalogLinks.length > 0 && (
-              <div className="pt-2">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                  Google Drive Catalog
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {catalogLinks.map((cat) => (
-                    <a
-                      key={`${cat.url}-${cat.label}`}
-                      href={cat.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-700/25 bg-amber-50/70 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
-                    >
-                      <FolderOpen className="h-3.5 w-3.5 text-amber-700" />
-                      {cat.label}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {videoLinks.length > 0 && (
               <div className="pt-2">
@@ -660,6 +732,111 @@ export default function ProductDetail() {
         </div>
       </div>
 
+      {/* Similar Products under same category */}
+      {(relatedLoading || relatedProducts.length > 0) && (
+        <section className="rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-amber-900/10 pb-3">
+            <div>
+              <h2 className="font-serif text-lg font-bold text-stone-900 sm:text-xl">
+                Similar Products
+              </h2>
+              <p className="text-xs text-stone-500">
+                More designs in {category}
+              </p>
+            </div>
+            {product.productType && (
+              <Link
+                to={`/store?type=${encodeURIComponent(product.productType)}`}
+                className="inline-flex items-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+              >
+                View All
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+
+          {relatedLoading ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="animate-pulse rounded-xl border border-stone-100 bg-[#FAF7F2] p-2.5"
+                >
+                  <div className="aspect-square w-full rounded-lg bg-stone-200/70" />
+                  <div className="mt-2.5 h-3.5 w-3/4 rounded bg-stone-200/70" />
+                  <div className="mt-2 h-4 w-1/2 rounded bg-stone-200/70" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {relatedProducts.map((rel) => {
+                const relImages = getCustomerImages(rel);
+                const relImg = relImages[0] || '';
+                const relTitle = getProductTitle(rel);
+                const relStock = getAvailableStock(rel);
+                const relInBag = items.some(
+                  (ci) => ci.sku === rel.sku && Number(ci.qty || 0) > 0
+                );
+
+                return (
+                  <Link
+                    key={rel.sku}
+                    to={`/product/${encodeURIComponent(rel.sku)}`}
+                    className="group flex flex-col overflow-hidden rounded-xl border border-amber-900/10 bg-[#FAF7F2]/60 transition hover:border-amber-600/40 hover:bg-white hover:shadow-md"
+                  >
+                    <div className="relative aspect-square w-full overflow-hidden bg-[#F4EFE6]">
+                      {relImg ? (
+                        <img
+                          src={relImg}
+                          alt={relTitle}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <Gem className="h-6 w-6 text-amber-700/40" />
+                        </div>
+                      )}
+                      {relInBag && (
+                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-700/95 px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <Check className="h-3 w-3" />
+                          In Bag
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-3">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold text-amber-800/80">
+                          {rel.sku}
+                        </p>
+                        <h3 className="mt-0.5 line-clamp-2 text-xs font-semibold text-stone-900 group-hover:text-amber-900 sm:text-sm">
+                          {relTitle}
+                        </h3>
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between gap-1">
+                        <span className="text-sm font-bold text-stone-900">
+                          ₹{Number(rel.price || 0).toLocaleString('en-IN')}
+                        </span>
+                        <span
+                          className={`text-[10px] font-semibold ${
+                            relStock > 0 ? 'text-emerald-700' : 'text-rose-600'
+                          }`}
+                        >
+                          {relStock > 0 ? 'In Stock' : 'Sold out'}
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
       {zoomOpen &&
         currentImg &&
         typeof document !== 'undefined' &&
@@ -669,12 +846,12 @@ export default function ProductDetail() {
             aria-modal="true"
             aria-label={`${title} image zoom`}
             onClick={closeZoomModal}
-           className="fixed inset-0 z-[9999] flex flex-col bg-stone-950/95"
+            className="fixed inset-0 z-[9999] flex flex-col bg-stone-950/95"
           >
             {/* Top Controls */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-amber-50 sm:px-6"
+              className="flex items-center justify-between gap-3 border-b border-amber-500/20 bg-stone-950 px-4 py-3 text-amber-50 sm:px-6"
             >
               <div className="min-w-0">
                 <p className="truncate font-serif text-sm font-semibold sm:text-base">
@@ -753,7 +930,7 @@ export default function ProductDetail() {
                       stepImage(-1);
                     }}
                     aria-label="Previous image"
-                    className="absolute left-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/80 text-amber-100 transition hover:bg-stone-800 sm:left-6"
+                    className="absolute left-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/90 text-amber-100 transition hover:bg-stone-800 sm:left-6"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -764,7 +941,7 @@ export default function ProductDetail() {
                       stepImage(1);
                     }}
                     aria-label="Next image"
-                    className="absolute right-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/80 text-amber-100 transition hover:bg-stone-800 sm:right-6"
+                    className="absolute right-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/90 text-amber-100 transition hover:bg-stone-800 sm:right-6"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -803,7 +980,7 @@ export default function ProductDetail() {
             {images.length > 1 && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="flex items-center justify-center gap-2 overflow-x-auto border-t border-white/10 px-4 py-3"
+                className="flex items-center justify-center gap-2 overflow-x-auto border-t border-amber-500/20 bg-stone-950 px-4 py-3"
               >
                 {images.map((url, idx) => (
                   <button
