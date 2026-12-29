@@ -12,9 +12,9 @@ import { PRODUCT_TYPES } from '../../utils/enums.js';
 import { useCart } from '../context/CartContext.jsx';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
-const STYLE_TAG_ID = 'laxmi-topbar-brand-styles';
 
 const TOPBAR_BRAND_STYLES = `
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap');
   @keyframes laxmiGoldSweep {
     0%, 15% {
       background-position: 0% 50%;
@@ -105,7 +105,46 @@ const TOPBAR_BRAND_STYLES = `
       background-position: 20% 50%;
     }
   }
+
+   @keyframes goldShimmer {
+    0% {
+      transform: translateX(-120%);
+    }
+    100% {
+      transform: translateX(220%);
+    }
+  }
+  
+  .gold-shimmer-bar {
+    position: relative;
+    overflow: hidden;
+  }
+  .gold-shimmer-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(251, 191, 36, 0.45),
+      transparent
+    );
+    animation: goldShimmer 3.6s ease-in-out infinite;
+  }
 `;
+
+
+const JEWELRY_STYLES = `
+
+
+ 
+ 
+ 
+`;
+
+
+
 
 function buildNavGroupsFromEnums() {
   const list = Array.isArray(PRODUCT_TYPES) ? PRODUCT_TYPES : [];
@@ -134,19 +173,6 @@ export default function Topbar({
   const { totalCount = 0 } = useCart() || {};
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    let styleEl = document.getElementById(STYLE_TAG_ID);
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = STYLE_TAG_ID;
-      document.head.appendChild(styleEl);
-    }
-    if (styleEl.textContent !== TOPBAR_BRAND_STYLES) {
-      styleEl.textContent = TOPBAR_BRAND_STYLES;
-    }
-  }, []);
 
   const navGroups = useMemo(
     () => (Array.isArray(propNavGroups) ? propNavGroups : buildNavGroupsFromEnums()),
@@ -309,6 +335,11 @@ export default function Topbar({
 
   return (
     <>
+      <style>{TOPBAR_BRAND_STYLES}</style>
+      <style>{JEWELRY_STYLES}</style>
+     
+     
+
       <header className="sticky top-0 z-30 border-b border-amber-900/15 bg-[#FAF7F2]/95 backdrop-blur-md">
         <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
 
@@ -469,23 +500,23 @@ export default function Topbar({
         </nav>
 
         <div className="border-t border-amber-900/10 bg-[#FAF7F2]/90">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2 sm:px-6 lg:flex-row lg:items-center">
-            <div className="flex shrink-0 items-center gap-2 lg:w-[340px] xl:w-[380px]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2.5 sm:px-6 lg:flex-row lg:items-center">
+            <div className="flex shrink-0 items-center gap-2 lg:w-[290px] xl:w-[320px]">
               <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => updateParam('q', e.target.value, '')}
                   placeholder="Search rings, necklaces, SKUs..."
-                  className="w-full rounded-full border border-stone-200 bg-white py-1.5 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                  className="w-full rounded-full border border-stone-200 bg-white py-2 pl-9 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen((v) => !v)}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
                 aria-expanded={mobileFiltersOpen}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
@@ -501,13 +532,13 @@ export default function Topbar({
             <div
               className={`${
                 mobileFiltersOpen ? 'flex' : 'hidden'
-              } flex-1 flex-col flex-wrap items-stretch gap-2 sm:flex-row sm:items-center lg:flex`}
+              } flex-1 flex-col flex-wrap items-stretch gap-2.5 sm:flex-row sm:items-center lg:flex`}
             >
               <select
                 aria-label="Filter by price"
                 value={priceFilter}
                 onChange={(e) => updateParam('price', e.target.value)}
-                className="min-w-[140px] flex-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
               >
                 <option value="ALL">Price: All</option>
                 <option value="UNDER_1000">Under ₹1,000</option>
@@ -520,7 +551,7 @@ export default function Topbar({
                 aria-label="Filter by color"
                 value={colorFilter}
                 onChange={(e) => updateParam('color', e.target.value)}
-                className="min-w-[150px] flex-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                className="min-w-[180px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
               >
                 {colorOptions.map((c) => (
                   <option key={c} value={c}>
@@ -533,7 +564,7 @@ export default function Topbar({
                 aria-label="Filter by size"
                 value={sizeFilter}
                 onChange={(e) => updateParam('size', e.target.value)}
-                className="min-w-[130px] flex-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
               >
                 {sizeOptions.map((s) => (
                   <option key={s} value={s}>
@@ -546,7 +577,7 @@ export default function Topbar({
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset

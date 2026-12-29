@@ -59,42 +59,8 @@ const JEWELRY_STYLES = `
     );
     animation: goldShimmer 3.6s ease-in-out infinite;
   }
-  .laxmi-brand-title {
-    font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    background: linear-gradient(
-      180deg,
-      #f6e29c 0%,
-      #d4a63a 32%,
-      #8b5e14 55%,
-      #e6c36a 82%,
-      #7c5210 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter:
-      drop-shadow(0 1px 0 rgba(54, 32, 6, 0.9))
-      drop-shadow(0 0 0.6px rgba(42, 24, 4, 0.95));
-  }
-  .laxmi-brand-subtitle {
-    font-family: 'Cinzel', Georgia, serif;
-    font-weight: 600;
-    letter-spacing: 0.34em;
-    line-height: 1;
-    background: linear-gradient(
-      180deg,
-      #edd382 0%,
-      #b98929 50%,
-      #7c5210 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0.5px 0 rgba(54, 32, 6, 0.8));
-  }
+  
+ 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

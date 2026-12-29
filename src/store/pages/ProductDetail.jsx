@@ -19,33 +19,7 @@ import {
 } from '../context/CartContext.jsx';
 import LaxmiLoader from '../components/LaxmiLoader.jsx';
 
-const DETAIL_STYLES = `
-  @keyframes goldShimmer {
-    0% {
-      transform: translateX(-120%);
-    }
-    100% {
-      transform: translateX(220%);
-    }
-  }
-  .gold-shimmer-bar {
-    position: relative;
-    overflow: hidden;
-  }
-  .gold-shimmer-bar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(251, 191, 36, 0.45),
-      transparent
-    );
-    animation: goldShimmer 3.6s ease-in-out infinite;
-  }
-`;
+
 
 function buildProductShareUrl(sku) {
   return `${window.location.origin}/product/${encodeURIComponent(sku)}`;
@@ -181,7 +155,7 @@ export default function ProductDetail() {
   if (loading) {
     return (
       <div className="rounded-2xl border border-amber-900/10 bg-white py-12 shadow-sm">
-        <style>{DETAIL_STYLES}</style>
+        
         <LaxmiLoader
           src="/logo.png"
           label="Loading piece details..."
@@ -279,8 +253,7 @@ export default function ProductDetail() {
 
   return (
     <div className="space-y-4">
-      <style>{DETAIL_STYLES}</style>
-
+     
       {toast && (
         <div className="flex items-center gap-2 rounded-xl border border-amber-300/80 bg-stone-900 px-4 py-3 text-xs font-medium text-amber-100 shadow-lg sm:text-sm">
           <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
