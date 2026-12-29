@@ -12,6 +12,7 @@ import { PRODUCT_TYPES } from '../../utils/enums.js';
 import { useCart } from '../context/CartContext.jsx';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const STYLE_TAG_ID = 'laxmi-topbar-brand-styles';
 
 const TOPBAR_BRAND_STYLES = `
   @keyframes laxmiGoldSweep {
@@ -133,6 +134,19 @@ export default function Topbar({
   const { totalCount = 0 } = useCart() || {};
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let styleEl = document.getElementById(STYLE_TAG_ID);
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = STYLE_TAG_ID;
+      document.head.appendChild(styleEl);
+    }
+    if (styleEl.textContent !== TOPBAR_BRAND_STYLES) {
+      styleEl.textContent = TOPBAR_BRAND_STYLES;
+    }
+  }, []);
 
   const navGroups = useMemo(
     () => (Array.isArray(propNavGroups) ? propNavGroups : buildNavGroupsFromEnums()),
@@ -295,8 +309,6 @@ export default function Topbar({
 
   return (
     <>
-      <style>{TOPBAR_BRAND_STYLES}</style>
-
       <header className="sticky top-0 z-30 border-b border-amber-900/15 bg-[#FAF7F2]/95 backdrop-blur-md">
         <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
 
