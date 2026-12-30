@@ -979,33 +979,7 @@ export default function ProductDetail() {
               </button>
             </div>
 
-            {videoItems.length > 0 && (
-              <div className="pt-2">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                  Showcase Videos
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {videoItems.map((vid) => {
-                    const mediaIndex = mediaItems.findIndex(
-                      (m) => m.id === vid.id
-                    );
-                    return (
-                      <button
-                        key={vid.id}
-                        type="button"
-                        onClick={() => {
-                          if (mediaIndex >= 0) setActiveMediaIdx(mediaIndex);
-                        }}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-700/25 bg-amber-50/60 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
-                      >
-                        <Video className="h-3.5 w-3.5 text-amber-700" />
-                        {vid.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+           
 
             {marketLinks.length > 0 && (
               <div className="pt-2">

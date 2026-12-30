@@ -4,6 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import {
   ChevronDown,
+  LogOut,
+  Menu,
   RotateCcw,
   Search,
   ShoppingBag,
@@ -111,7 +113,7 @@ const TOPBAR_BRAND_STYLES = `
     }
   }
 
-   @keyframes goldShimmer {
+  @keyframes goldShimmer {
     0% {
       transform: translateX(-120%);
     }
@@ -119,7 +121,7 @@ const TOPBAR_BRAND_STYLES = `
       transform: translateX(220%);
     }
   }
-  
+
   .gold-shimmer-bar {
     position: relative;
     overflow: hidden;
@@ -139,7 +141,28 @@ const TOPBAR_BRAND_STYLES = `
   }
 `;
 
-const JEWELRY_STYLES = ``;
+function GoogleMark({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.11C3.19 21.3 7.26 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.21A11.97 11.97 0 0 0 0 12c0 1.93.46 3.76 1.21 5.39l4.07-3.11z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.19 2.7 1.21 6.61l4.07 3.11c.95-2.85 3.6-4.97 6.72-4.97z"
+      />
+    </svg>
+  );
+}
 
 function buildNavGroupsFromEnums() {
   const list = Array.isArray(PRODUCT_TYPES) ? PRODUCT_TYPES : [];
@@ -201,6 +224,7 @@ export default function Topbar({
 
   const [openMenuType, setOpenMenuType] = useState(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [customerUser, setCustomerUser] = useState(() => readStoredCustomer());
   const [authLoading, setAuthLoading] = useState(false);
@@ -275,21 +299,18 @@ export default function Topbar({
     [clearCustomerAuth, notify]
   );
 
-  const handleGoogleIconClick = () => {
+  const handleOpenGoogleModal = () => {
     if (authLoading) return;
-
-    if (isCustomerLoggedIn) {
-      clearCustomerAuth();
-      notify('Signed out');
-      return;
-    }
-
     if (!GOOGLE_CLIENT_ID) {
       notify('Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In');
       return;
     }
-
     setGoogleModalOpen(true);
+  };
+
+  const handleSignOut = () => {
+    clearCustomerAuth();
+    notify('Signed out');
   };
 
   useEffect(() => {
@@ -314,6 +335,7 @@ export default function Topbar({
 
   const handleSelectTypeFilter = (nextType, nextSubType = 'ALL') => {
     setOpenMenuType(null);
+    setMobileMenuOpen(false);
 
     const nextParams = new URLSearchParams(searchParams);
     if (!nextType || nextType === 'ALL') {
@@ -356,6 +378,7 @@ export default function Topbar({
     );
     setSearchParams(next, { replace: false });
     setOpenMenuType(null);
+    setMobileMenuOpen(false);
     navigate('/store');
   };
 
@@ -402,256 +425,333 @@ export default function Topbar({
   return (
     <>
       <style>{TOPBAR_BRAND_STYLES}</style>
-      <style>{JEWELRY_STYLES}</style>
 
       <header className="sticky top-0 z-30 border-b border-amber-900/15 bg-[#FAF7F2]/95 backdrop-blur-md">
         <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
 
-        <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5">
+        {/* Brand Row */}
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-2 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-3.5">
           <div className="hidden lg:block" />
 
-          <div className="col-span-2 flex items-center justify-start lg:col-span-1 lg:justify-center">
+          <div className="flex min-w-0 items-center justify-start lg:justify-center">
             <Link
               to="/store"
               onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
               aria-label="Laxmi Sri Art & Jewellers"
-              className="group inline-flex select-none flex-row items-center gap-2.5 whitespace-nowrap sm:gap-3.5"
+              className="group inline-flex min-w-0 select-none flex-row items-center gap-2 whitespace-nowrap sm:gap-3.5"
             >
               <img
                 src="/logo.png"
                 alt="Laxmi Sri Art & Jewellers emblem"
-                className="h-14 w-14 shrink-0 rounded-full border border-amber-600/35 bg-white object-contain p-0.5 shadow-2xs transition-transform duration-200 group-hover:scale-105 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]"
+                className="h-11 w-11 shrink-0 rounded-full border border-amber-600/35 bg-white object-contain p-0.5 shadow-2xs transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14 md:h-[4.5rem] md:w-[4.5rem]"
               />
-              <span className="flex flex-col items-center">
-                <span className="laxmi-brand-title text-xl uppercase sm:text-3xl">
+              <span className="flex min-w-0 flex-col items-center">
+                <span className="laxmi-brand-title text-lg uppercase sm:text-3xl">
                   LAXMI SRI
                 </span>
 
-                <span className="mt-1 flex items-center gap-2">
-                  <span className="h-[1px] w-4 bg-gradient-to-r from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
+                <span className="mt-1 flex items-center gap-1.5 sm:gap-2">
+                  <span className="h-[1px] w-3 bg-gradient-to-r from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
                   <span
-                    className="laxmi-sparkle text-[9px] text-[#9b6b18] sm:text-[10px]"
+                    className="laxmi-sparkle text-[8px] text-[#9b6b18] sm:text-[10px]"
                     aria-hidden="true"
                   >
                     ✦
                   </span>
-                  <span className="laxmi-brand-subtitle text-[9px] uppercase sm:text-[11px]">
+                  <span className="laxmi-brand-subtitle text-[8px] uppercase sm:text-[11px]">
                     ART &amp; JEWELLERS
                   </span>
                   <span
-                    className="laxmi-sparkle text-[9px] text-[#9b6b18] sm:text-[10px]"
+                    className="laxmi-sparkle text-[8px] text-[#9b6b18] sm:text-[10px]"
                     aria-hidden="true"
                   >
                     ✦
                   </span>
-                  <span className="h-[1px] w-4 bg-gradient-to-l from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
+                  <span className="h-[1px] w-3 bg-gradient-to-l from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
                 </span>
               </span>
             </Link>
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
+          {/* Mobile Collapse Toggle (no duplicate bag button) */}
+          <div className="flex shrink-0 items-center lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Collapse menu' : 'Expand menu'}
+              className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-2xs transition hover:border-amber-600"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+              {!mobileMenuOpen && hasActiveFilters && (
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-600" />
+              )}
+            </button>
+          </div>
+
+          {/* Desktop Auth + Cart */}
+          <div className="hidden items-center justify-end gap-2.5 lg:flex">
             {isCustomerLoggedIn ? (
-              <button
-                type="button"
-                onClick={handleGoogleIconClick}
-                disabled={authLoading}
-                title={`Signed in as ${customerUser.email || customerUser.name} — click to sign out`}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 disabled:opacity-60"
-              >
-                {customerUser.avatar ? (
-                  <img
-                    src={customerUser.avatar}
-                    alt={customerUser.name || 'Customer'}
-                    className="h-5 w-5 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : null}
-                <span className="max-w-[110px] truncate">
-                  {customerUser.name || 'Customer'}
-                </span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={authLoading}
+                  title={`Signed in as ${customerUser.email || customerUser.name} — click to sign out`}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-amber-700/30 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 disabled:opacity-60"
+                >
+                  {customerUser.avatar ? (
+                    <img
+                      src={customerUser.avatar}
+                      alt={customerUser.name || 'Customer'}
+                      className="h-5 w-5 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : null}
+                  <span className="max-w-[140px] truncate">
+                    {customerUser.name || 'Customer'}
+                  </span>
+                  <LogOut className="h-3.5 w-3.5 text-amber-700" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenCart}
+                  aria-label="Open shopping bag"
+                  className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800"
+                >
+                  <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
+                  <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
+                    {totalCount}
+                  </span>
+                </button>
+              </>
             ) : (
               <button
                 type="button"
-                onClick={handleGoogleIconClick}
+                onClick={handleOpenGoogleModal}
                 disabled={authLoading}
                 aria-label="Sign in with Google"
                 title="Sign in with Google"
-                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 disabled:opacity-60 sm:h-10 sm:w-10"
+                className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 disabled:opacity-60"
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.11C3.19 21.3 7.26 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.21A11.97 11.97 0 0 0 0 12c0 1.93.46 3.76 1.21 5.39l4.07-3.11z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.19 2.7 1.21 6.61l4.07 3.11c.95-2.85 3.6-4.97 6.72-4.97z"
-                  />
-                </svg>
-              </button>
-            )}
-
-            {isCustomerLoggedIn && (
-              <button
-                type="button"
-                onClick={onOpenCart}
-                aria-label="Open shopping bag"
-                className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 sm:px-4 sm:py-2 sm:text-sm"
-              >
-                <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
-                <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
-                  {totalCount}
-                </span>
+                <GoogleMark className="h-5 w-5" />
               </button>
             )}
           </div>
         </div>
 
-        <nav
-          ref={navRef}
-          aria-label="Jewellery Types"
-          className="relative z-40 border-t border-amber-900/10 bg-white/95"
-        >
-          <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center justify-start gap-1.5 overflow-x-auto px-3 py-2 sm:px-6 lg:justify-center">
-            <button
-              type="button"
-              onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
-              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
-                selectedType === 'ALL'
-                  ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
-                  : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
-              }`}
-            >
-              All Jewellery
-            </button>
+        {/* Collapsible Wrapper for Mobile (always visible on Desktop) */}
+        <div className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block`}>
+          {/* Mobile Account / Cart Section inside Drawer */}
+          <div className="border-t border-amber-900/10 bg-amber-50/70 px-3 py-2.5 lg:hidden">
+            {isCustomerLoggedIn ? (
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  {customerUser.avatar ? (
+                    <img
+                      src={customerUser.avatar}
+                      alt={customerUser.name || 'Customer'}
+                      className="h-7 w-7 shrink-0 rounded-full border border-amber-700/25 object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : null}
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-amber-950">
+                      {customerUser.name || 'Customer'}
+                    </p>
+                    {customerUser.email && (
+                      <p className="truncate text-[10px] text-amber-900/70">
+                        {customerUser.email}
+                      </p>
+                    )}
+                  </div>
+                </div>
 
-            {navGroups.map(({ type, subtypes }) => {
-              const safeSubtypes = Array.isArray(subtypes) ? subtypes : [];
-              const isActiveType =
-                String(selectedType).toLowerCase() === String(type).toLowerCase();
-              const isOpen = openMenuType === type;
-
-              return (
-                <div key={type} className="shrink-0">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
-                    aria-expanded={isOpen}
-                    onClick={(e) => handleToggleTypeMenu(e, type)}
-                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
-                      isActiveType || isOpen
-                        ? 'border-amber-700 bg-amber-50 text-amber-900'
-                        : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/60 hover:text-amber-900'
-                    }`}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenCart();
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
                   >
-                    <span>{type}</span>
-                    {safeSubtypes.length > 0 && (
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 text-amber-700 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    )}
+                    <ShoppingBag className="h-3.5 w-3.5 text-amber-300" />
+                   
+                    <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
+                      {totalCount}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={authLoading}
+                    aria-label="Sign out"
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-amber-700/25 bg-white text-amber-900"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
                   </button>
                 </div>
-              );
-            })}
-          </div>
-        </nav>
-
-        <div className="border-t border-amber-900/10 bg-[#FAF7F2]/90">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2.5 sm:px-6 lg:flex-row lg:items-center">
-            <div className="flex shrink-0 items-center gap-2 lg:w-[290px] xl:w-[320px]">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => updateParam('q', e.target.value, '')}
-                  placeholder="Search rings, necklaces, SKUs..."
-                  className="w-full rounded-full border border-stone-200 bg-white py-2 pl-9 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                />
               </div>
-
+            ) : (
               <button
                 type="button"
-                onClick={() => setMobileFiltersOpen((v) => !v)}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
-                aria-expanded={mobileFiltersOpen}
+                onClick={handleOpenGoogleModal}
+                disabled={authLoading}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 shadow-2xs transition hover:border-amber-600 disabled:opacity-60"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
-                <span>Filters</span>
-                {activeFacetCount > 0 && (
-                  <span className="rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                    {activeFacetCount}
-                  </span>
-                )}
+                <GoogleMark className="h-4 w-4 shrink-0" />
+                <span>
+                  {authLoading ? 'Signing in...' : 'Sign in with Google to view Bag'}
+                </span>
               </button>
+            )}
+          </div>
+
+          {/* Jewellery Type Nav */}
+          <nav
+            ref={navRef}
+            aria-label="Jewellery Types"
+            className="relative z-40 border-t border-amber-900/10 bg-white/95"
+          >
+            <div className="no-scrollbar mx-auto flex max-w-[1440px] flex-wrap items-center justify-start gap-1.5 px-3 py-2 sm:px-6 lg:flex-nowrap lg:justify-center lg:overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
+                className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+                  selectedType === 'ALL'
+                    ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
+                    : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
+                }`}
+              >
+                All Jewellery
+              </button>
+
+              {navGroups.map(({ type, subtypes }) => {
+                const safeSubtypes = Array.isArray(subtypes) ? subtypes : [];
+                const isActiveType =
+                  String(selectedType).toLowerCase() === String(type).toLowerCase();
+                const isOpen = openMenuType === type;
+
+                return (
+                  <div key={type} className="shrink-0">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={(e) => handleToggleTypeMenu(e, type)}
+                      className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+                        isActiveType || isOpen
+                          ? 'border-amber-700 bg-amber-50 text-amber-900'
+                          : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/60 hover:text-amber-900'
+                      }`}
+                    >
+                      <span>{type}</span>
+                      {safeSubtypes.length > 0 && (
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 text-amber-700 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
+          </nav>
 
-            <div
-              className={`${
-                mobileFiltersOpen ? 'flex' : 'hidden'
-              } flex-1 flex-col flex-wrap items-stretch gap-2.5 sm:flex-row sm:items-center lg:flex`}
-            >
-              <select
-                aria-label="Filter by price"
-                value={priceFilter}
-                onChange={(e) => updateParam('price', e.target.value)}
-                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
-              >
-                <option value="ALL">Price: All</option>
-                <option value="UNDER_1000">Under ₹1,000</option>
-                <option value="1000_3000">₹1,000 – ₹3,000</option>
-                <option value="3000_5000">₹3,000 – ₹5,000</option>
-                <option value="ABOVE_5000">Above ₹5,000</option>
-              </select>
+          {/* Search & Filters */}
+          <div className="border-t border-amber-900/10 bg-[#FAF7F2]/90">
+            <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2.5 sm:px-6 lg:flex-row lg:items-center">
+              <div className="flex shrink-0 items-center gap-2 lg:w-[290px] xl:w-[320px]">
+                <div className="relative min-w-0 flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => updateParam('q', e.target.value, '')}
+                    placeholder="Search rings, necklaces, SKUs..."
+                    className="w-full rounded-full border border-stone-200 bg-white py-2 pl-9 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                  />
+                </div>
 
-              <select
-                aria-label="Filter by color"
-                value={colorFilter}
-                onChange={(e) => updateParam('color', e.target.value)}
-                className="min-w-[180px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
-              >
-                {colorOptions.map((c) => (
-                  <option key={c} value={c}>
-                    {c === 'ALL' ? 'Color / Finish: All' : c}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                aria-label="Filter by size"
-                value={sizeFilter}
-                onChange={(e) => updateParam('size', e.target.value)}
-                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
-              >
-                {sizeOptions.map((s) => (
-                  <option key={s} value={s}>
-                    {s === 'ALL' ? 'Size: All' : s}
-                  </option>
-                ))}
-              </select>
-
-              {hasActiveFilters && (
                 <button
                   type="button"
-                  onClick={resetAllFilters}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                  onClick={() => setMobileFiltersOpen((v) => !v)}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
+                  aria-expanded={mobileFiltersOpen}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
+                  <span>Filters</span>
+                  {activeFacetCount > 0 && (
+                    <span className="rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      {activeFacetCount}
+                    </span>
+                  )}
                 </button>
-              )}
+              </div>
+
+              <div
+                className={`${
+                  mobileFiltersOpen ? 'flex' : 'hidden'
+                } flex-1 flex-col flex-wrap items-stretch gap-2.5 sm:flex-row sm:items-center lg:flex`}
+              >
+                <select
+                  aria-label="Filter by price"
+                  value={priceFilter}
+                  onChange={(e) => updateParam('price', e.target.value)}
+                  className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                >
+                  <option value="ALL">Price: All</option>
+                  <option value="UNDER_1000">Under ₹1,000</option>
+                  <option value="1000_3000">₹1,000 – ₹3,000</option>
+                  <option value="3000_5000">₹3,000 – ₹5,000</option>
+                  <option value="ABOVE_5000">Above ₹5,000</option>
+                </select>
+
+                <select
+                  aria-label="Filter by color"
+                  value={colorFilter}
+                  onChange={(e) => updateParam('color', e.target.value)}
+                  className="min-w-[180px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                >
+                  {colorOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c === 'ALL' ? 'Color / Finish: All' : c}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filter by size"
+                  value={sizeFilter}
+                  onChange={(e) => updateParam('size', e.target.value)}
+                  className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                >
+                  {sizeOptions.map((s) => (
+                    <option key={s} value={s}>
+                      {s === 'ALL' ? 'Size: All' : s}
+                    </option>
+                  ))}
+                </select>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
