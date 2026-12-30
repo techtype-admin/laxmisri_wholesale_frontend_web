@@ -579,7 +579,6 @@ export default function Topbar({
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
                 >
                   <ShoppingBag className="h-3.5 w-3.5 text-amber-300" />
-                  <span>Bag</span>
                   <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
                     {totalCount}
                   </span>
