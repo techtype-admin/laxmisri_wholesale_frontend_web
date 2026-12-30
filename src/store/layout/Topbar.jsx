@@ -604,7 +604,7 @@ export default function Topbar({
             >
               <GoogleMark className="h-4 w-4 shrink-0" />
               <span>
-                {authLoading ? 'Signing in...' : 'Sign in with Google to view Bag'}
+                {authLoading ? 'Signing in...' : 'Sign in with Google'}
               </span>
             </button>
           )}
