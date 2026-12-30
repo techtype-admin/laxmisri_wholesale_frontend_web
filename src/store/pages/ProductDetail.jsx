@@ -209,12 +209,10 @@ export default function ProductDetail() {
   const [copied, setCopied] = useState(false);
   const [added, setAdded] = useState(false);
 
-  // Similar & Other products state
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [otherProducts, setOtherProducts] = useState([]);
   const [relatedLoading, setRelatedLoading] = useState(false);
 
-  // Lightbox / Zoom Modal state
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomScale, setZoomScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -255,7 +253,6 @@ export default function ProductDetail() {
     };
   }, [sku]);
 
-  // Primary: productType match | Secondary: detailsUpdated=true
   useEffect(() => {
     if (!product) return;
     const targetType = getProductTypeValue(product);
@@ -379,7 +376,6 @@ export default function ProductDetail() {
     return list;
   }, [product]);
 
-  // Images first, followed by videos inside the same gallery
   const mediaItems = useMemo(() => {
     const imageEntries = images.map((url, idx) => ({
       id: `img-${idx}-${url}`,
@@ -652,13 +648,13 @@ export default function ProductDetail() {
       )}
 
       <div className="grid grid-cols-1 gap-6 rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-7 lg:grid-cols-12 lg:gap-8">
-        {/* Gallery Section (images + videos inside the gallery frame & strip) */}
+        {/* Gallery Section */}
         <div className="space-y-3 lg:col-span-6">
           {activeMedia?.kind === 'video' ? (
             <div
               className={`relative w-full overflow-hidden rounded-2xl border border-amber-900/10 ${
                 activeMedia.platform === 'Instagram'
-                  ? 'flex aspect-[4/5] max-h-[620px] items-center justify-center bg-[#FAF7F2]'
+                  ? 'h-[540px] bg-white sm:h-[620px]'
                   : 'aspect-square max-h-[540px] bg-stone-950'
               }`}
             >
@@ -667,16 +663,17 @@ export default function ProductDetail() {
                   key={activeMedia.embedUrl}
                   src={activeMedia.embedUrl}
                   title={activeMedia.label}
+                  referrerPolicy="strict-origin-when-cross-origin"
                   scrolling={
-                    activeMedia.platform === 'Instagram' ? 'no' : 'yes'
+                    activeMedia.platform === 'Instagram' ? 'yes' : 'auto'
                   }
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   loading="lazy"
                   className={
                     activeMedia.platform === 'Instagram'
-                      ? 'h-full w-full max-w-[400px] border-0 bg-white'
-                      : 'h-full w-full border-0'
+                      ? 'mx-auto block h-full w-full border-0 bg-white sm:max-w-[420px]'
+                      : 'block h-full w-full border-0'
                   }
                 />
               ) : (
@@ -1035,7 +1032,7 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      {/* Similar Products: primary productType, secondary detailsUpdated=true */}
+      {/* Similar Products */}
       {(relatedLoading || relatedProducts.length > 0) && (
         <section className="rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3 border-b border-amber-900/10 pb-3">
@@ -1102,7 +1099,6 @@ export default function ProductDetail() {
             onClick={closeZoomModal}
             className="fixed inset-0 z-[9999] flex flex-col bg-stone-950/95"
           >
-            {/* Top Controls */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="flex items-center justify-between gap-3 border-b border-amber-500/20 bg-stone-950 px-4 py-3 text-amber-50 sm:px-6"
@@ -1165,7 +1161,6 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            {/* Canvas */}
             <div
               onWheel={(e) => {
                 e.preventDefault();
@@ -1230,7 +1225,6 @@ export default function ProductDetail() {
               />
             </div>
 
-            {/* Bottom Thumbnails */}
             {images.length > 1 && (
               <div
                 onClick={(e) => e.stopPropagation()}

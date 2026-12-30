@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -11,7 +11,10 @@ import {
 import { PRODUCT_TYPES } from '../../utils/enums.js';
 import { useCart } from '../context/CartContext.jsx';
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const CUSTOMER_TOKEN_KEY = 'laxmisri_customer_token';
+const CUSTOMER_USER_KEY = 'laxmisri_customer_user';
 
 const TOPBAR_BRAND_STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap');
@@ -134,17 +137,7 @@ const TOPBAR_BRAND_STYLES = `
   }
 `;
 
-
-const JEWELRY_STYLES = `
-
-
- 
- 
- 
-`;
-
-
-
+const JEWELRY_STYLES = ``;
 
 function buildNavGroupsFromEnums() {
   const list = Array.isArray(PRODUCT_TYPES) ? PRODUCT_TYPES : [];
@@ -158,6 +151,21 @@ function buildNavGroupsFromEnums() {
       return { type, subtypes };
     })
     .filter(Boolean);
+}
+
+function readStoredCustomer() {
+  try {
+    const token = localStorage.getItem(CUSTOMER_TOKEN_KEY);
+    const rawUser = localStorage.getItem(CUSTOMER_USER_KEY);
+    if (!token || !rawUser) return null;
+    const parsed = JSON.parse(rawUser);
+    if (!parsed || String(parsed.role || '').toUpperCase() !== 'CUSTOMER') {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 export default function Topbar({
@@ -192,14 +200,110 @@ export default function Topbar({
   const [openMenuType, setOpenMenuType] = useState(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [googleUser, setGoogleUser] = useState(null);
+  const [customerUser, setCustomerUser] = useState(() => readStoredCustomer());
+  const [authLoading, setAuthLoading] = useState(false);
 
   const navRef = useRef(null);
   const menuRef = useRef(null);
-  const googleBtnRef = useRef(null);
+  const gsiInitializedRef = useRef(false);
 
-  const notify = (msg) => {
-    if (onNotify) onNotify(msg);
+  const isCustomerLoggedIn =
+    Boolean(customerUser) &&
+    String(customerUser?.role || '').toUpperCase() === 'CUSTOMER';
+
+  const notify = useCallback(
+    (msg) => {
+      if (onNotify) onNotify(msg);
+    },
+    [onNotify]
+  );
+
+  const clearCustomerAuth = useCallback(() => {
+    try {
+      localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+      localStorage.removeItem(CUSTOMER_USER_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    setCustomerUser(null);
+  }, []);
+
+  const verifyGoogleCredential = useCallback(
+    async (credential) => {
+      if (!credential) {
+        notify('Google did not return a credential token.');
+        return;
+      }
+
+      setAuthLoading(true);
+      try {
+        const endpoint = API_BASE.endsWith('/api')
+          ? `${API_BASE}/auth/google`
+          : `${API_BASE}/api/auth/google`;
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data?.success || !data?.token || !data?.user) {
+          clearCustomerAuth();
+          notify(data?.message || 'Google sign-in failed.');
+          return;
+        }
+
+        if (String(data.user.role || '').toUpperCase() !== 'CUSTOMER') {
+          clearCustomerAuth();
+          notify('Google sign-in is only for customers. Please use email and password.');
+          return;
+        }
+
+        localStorage.setItem(CUSTOMER_TOKEN_KEY, data.token);
+        localStorage.setItem(CUSTOMER_USER_KEY, JSON.stringify(data.user));
+        setCustomerUser(data.user);
+        notify(`Welcome back, ${data.user.name || 'Customer'}`);
+      } catch (err) {
+        notify(err?.message || 'Unable to verify Google sign-in.');
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [clearCustomerAuth, notify]
+  );
+
+  const handleGoogleIconClick = () => {
+    if (authLoading) return;
+
+    if (isCustomerLoggedIn) {
+      clearCustomerAuth();
+      notify('Signed out');
+      return;
+    }
+
+    if (!GOOGLE_CLIENT_ID) {
+      notify('Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In');
+      return;
+    }
+
+    const gsi = window.google?.accounts?.id;
+    if (!gsi) {
+      notify('Google Sign-In is still loading. Please try again.');
+      return;
+    }
+
+    if (!gsiInitializedRef.current) {
+      gsi.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (response) => {
+          verifyGoogleCredential(response?.credential);
+        },
+      });
+      gsiInitializedRef.current = true;
+    }
+
+    gsi.prompt();
   };
 
   const updateParam = (key, value, defaultValue = 'ALL') => {
@@ -279,39 +383,6 @@ export default function Topbar({
     };
   }, [openMenuType]);
 
-  useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
-    const gsi = window.google?.accounts?.id;
-    if (!gsi) return;
-
-    try {
-      gsi.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: (response) => {
-          try {
-            const payload = JSON.parse(atob(response.credential.split('.')[1]));
-            setGoogleUser({
-              name: payload.given_name || payload.name || 'Signed in',
-              email: payload.email || '',
-            });
-            notify(`Welcome back, ${payload.given_name || payload.name}`);
-          } catch {
-            setGoogleUser({ name: 'Signed in', email: '' });
-          }
-        },
-      });
-      googleBtnRef.current.innerHTML = '';
-      gsi.renderButton(googleBtnRef.current, {
-        theme: 'outline',
-        size: 'medium',
-        text: 'signin_with',
-        shape: 'rectangular',
-      });
-    } catch {
-      // Fallback button renders below
-    }
-  }, []);
-
   const handleToggleTypeMenu = (e, type) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const menuWidth = 240;
@@ -337,8 +408,6 @@ export default function Topbar({
     <>
       <style>{TOPBAR_BRAND_STYLES}</style>
       <style>{JEWELRY_STYLES}</style>
-     
-     
 
       <header className="sticky top-0 z-30 border-b border-amber-900/15 bg-[#FAF7F2]/95 backdrop-blur-md">
         <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
@@ -387,31 +456,34 @@ export default function Topbar({
           </div>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
-            {GOOGLE_CLIENT_ID ? (
-              <div
-                ref={googleBtnRef}
-                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full sm:h-10 sm:w-10"
-              />
-            ) : googleUser ? (
+            {isCustomerLoggedIn ? (
               <button
                 type="button"
-                onClick={() => {
-                  setGoogleUser(null);
-                  notify('Signed out');
-                }}
-                className="cursor-pointer rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                onClick={handleGoogleIconClick}
+                disabled={authLoading}
+                title={`Signed in as ${customerUser.email || customerUser.name} — click to sign out`}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 disabled:opacity-60"
               >
-                {googleUser.name}
+                {customerUser.avatar ? (
+                  <img
+                    src={customerUser.avatar}
+                    alt={customerUser.name || 'Customer'}
+                    className="h-5 w-5 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : null}
+                <span className="max-w-[110px] truncate">
+                  {customerUser.name || 'Customer'}
+                </span>
               </button>
             ) : (
               <button
                 type="button"
-                onClick={() =>
-                  notify('Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In')
-                }
+                onClick={handleGoogleIconClick}
+                disabled={authLoading}
                 aria-label="Sign in with Google"
                 title="Sign in with Google"
-                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 sm:h-10 sm:w-10"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 disabled:opacity-60 sm:h-10 sm:w-10"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
                   <path
@@ -434,17 +506,19 @@ export default function Topbar({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onOpenCart}
-              className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 sm:px-4 sm:py-2 sm:text-sm"
-            >
-              <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
-      
-              <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
-                {totalCount}
-              </span>
-            </button>
+            {isCustomerLoggedIn && (
+              <button
+                type="button"
+                onClick={onOpenCart}
+                aria-label="Open shopping bag"
+                className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800 sm:px-4 sm:py-2 sm:text-sm"
+              >
+                <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
+                <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
+                  {totalCount}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 

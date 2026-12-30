@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { CartProvider } from './store/context/CartContext';
@@ -14,7 +15,9 @@ import Settings from './pages/Settings';
 import Login from './pages/Login';
 import Users from './pages/Users';
 
-export default function App() {
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
+
+function renderAppRoutes() {
   return (
     <BrowserRouter>
       <ThemeProvider>
@@ -26,7 +29,6 @@ export default function App() {
               {/* Public customer storefront with StoreLayout */}
               <Route element={<StoreLayout />}>
                 <Route path="/store" element={<Store />} />
-                <Route path="/product/:sku" element={<ProductDetail />} />
                 <Route path="/product/:sku" element={<ProductDetail />} />
               </Route>
 
@@ -46,5 +48,19 @@ export default function App() {
         </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>
+  );
+}
+
+export default function App() {
+  const appTree = renderAppRoutes();
+
+  if (!googleClientId) {
+    return appTree;
+  }
+
+  return (
+    <GoogleOAuthProvider clientId={googleClientId}>
+      {appTree}
+    </GoogleOAuthProvider>
   );
 }
