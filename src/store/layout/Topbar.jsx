@@ -224,7 +224,7 @@ export default function Topbar({
 
   const [openMenuType, setOpenMenuType] = useState(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileAccountOpen, setMobileAccountOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [customerUser, setCustomerUser] = useState(() => readStoredCustomer());
   const [authLoading, setAuthLoading] = useState(false);
@@ -335,7 +335,6 @@ export default function Topbar({
 
   const handleSelectTypeFilter = (nextType, nextSubType = 'ALL') => {
     setOpenMenuType(null);
-    setMobileMenuOpen(false);
 
     const nextParams = new URLSearchParams(searchParams);
     if (!nextType || nextType === 'ALL') {
@@ -378,7 +377,6 @@ export default function Topbar({
     );
     setSearchParams(next, { replace: false });
     setOpenMenuType(null);
-    setMobileMenuOpen(false);
     navigate('/store');
   };
 
@@ -473,22 +471,19 @@ export default function Topbar({
             </Link>
           </div>
 
-          {/* Mobile Collapse Toggle (no duplicate bag button) */}
+          {/* Mobile Account Collapse Toggle (no bag button outside) */}
           <div className="flex shrink-0 items-center lg:hidden">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? 'Collapse menu' : 'Expand menu'}
-              className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-2xs transition hover:border-amber-600"
+              onClick={() => setMobileAccountOpen((v) => !v)}
+              aria-expanded={mobileAccountOpen}
+              aria-label={mobileAccountOpen ? 'Collapse account menu' : 'Expand account menu'}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-2xs transition hover:border-amber-600"
             >
-              {mobileMenuOpen ? (
+              {mobileAccountOpen ? (
                 <X className="h-5 w-5" />
               ) : (
                 <Menu className="h-5 w-5" />
-              )}
-              {!mobileMenuOpen && hasActiveFilters && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-600" />
               )}
             </button>
           </div>
@@ -545,213 +540,214 @@ export default function Topbar({
           </div>
         </div>
 
-        {/* Collapsible Wrapper for Mobile (always visible on Desktop) */}
-        <div className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block`}>
-          {/* Mobile Account / Cart Section inside Drawer */}
-          <div className="border-t border-amber-900/10 bg-amber-50/70 px-3 py-2.5 lg:hidden">
-            {isCustomerLoggedIn ? (
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  {customerUser.avatar ? (
-                    <img
-                      src={customerUser.avatar}
-                      alt={customerUser.name || 'Customer'}
-                      className="h-7 w-7 shrink-0 rounded-full border border-amber-700/25 object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : null}
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-amber-950">
-                      {customerUser.name || 'Customer'}
+        {/* Collapsible Mobile Account / Bag Strip */}
+        <div
+          className={`${
+            mobileAccountOpen ? 'block' : 'hidden'
+          } border-t border-amber-900/10 bg-amber-50/70 px-3 py-2.5 lg:hidden`}
+        >
+          {isCustomerLoggedIn ? (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                {customerUser.avatar ? (
+                  <img
+                    src={customerUser.avatar}
+                    alt={customerUser.name || 'Customer'}
+                    className="h-7 w-7 shrink-0 rounded-full border border-amber-700/25 object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : null}
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-amber-950">
+                    {customerUser.name || 'Customer'}
+                  </p>
+                  {customerUser.email && (
+                    <p className="truncate text-[10px] text-amber-900/70">
+                      {customerUser.email}
                     </p>
-                    {customerUser.email && (
-                      <p className="truncate text-[10px] text-amber-900/70">
-                        {customerUser.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onOpenCart();
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
-                  >
-                    <ShoppingBag className="h-3.5 w-3.5 text-amber-300" />
-                   
-                    <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
-                      {totalCount}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    disabled={authLoading}
-                    aria-label="Sign out"
-                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-amber-700/25 bg-white text-amber-900"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                  </button>
+                  )}
                 </div>
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleOpenGoogleModal}
-                disabled={authLoading}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 shadow-2xs transition hover:border-amber-600 disabled:opacity-60"
-              >
-                <GoogleMark className="h-4 w-4 shrink-0" />
-                <span>
-                  {authLoading ? 'Signing in...' : 'Sign in with Google to view Bag'}
-                </span>
-              </button>
-            )}
-          </div>
 
-          {/* Jewellery Type Nav */}
-          <nav
-            ref={navRef}
-            aria-label="Jewellery Types"
-            className="relative z-40 border-t border-amber-900/10 bg-white/95"
-          >
-            <div className="no-scrollbar mx-auto flex max-w-[1440px] flex-wrap items-center justify-start gap-1.5 px-3 py-2 sm:px-6 lg:flex-nowrap lg:justify-center lg:overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
-                className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
-                  selectedType === 'ALL'
-                    ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
-                    : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
-                }`}
-              >
-                All Jewellery
-              </button>
-
-              {navGroups.map(({ type, subtypes }) => {
-                const safeSubtypes = Array.isArray(subtypes) ? subtypes : [];
-                const isActiveType =
-                  String(selectedType).toLowerCase() === String(type).toLowerCase();
-                const isOpen = openMenuType === type;
-
-                return (
-                  <div key={type} className="shrink-0">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={(e) => handleToggleTypeMenu(e, type)}
-                      className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
-                        isActiveType || isOpen
-                          ? 'border-amber-700 bg-amber-50 text-amber-900'
-                          : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/60 hover:text-amber-900'
-                      }`}
-                    >
-                      <span>{type}</span>
-                      {safeSubtypes.length > 0 && (
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 text-amber-700 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </nav>
-
-          {/* Search & Filters */}
-          <div className="border-t border-amber-900/10 bg-[#FAF7F2]/90">
-            <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2.5 sm:px-6 lg:flex-row lg:items-center">
-              <div className="flex shrink-0 items-center gap-2 lg:w-[290px] xl:w-[320px]">
-                <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => updateParam('q', e.target.value, '')}
-                    placeholder="Search rings, necklaces, SKUs..."
-                    className="w-full rounded-full border border-stone-200 bg-white py-2 pl-9 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                  />
-                </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileAccountOpen(false);
+                    onOpenCart();
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5 text-amber-300" />
+                  <span>Bag</span>
+                  <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
+                    {totalCount}
+                  </span>
+                </button>
 
                 <button
                   type="button"
-                  onClick={() => setMobileFiltersOpen((v) => !v)}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
-                  aria-expanded={mobileFiltersOpen}
+                  onClick={handleSignOut}
+                  disabled={authLoading}
+                  aria-label="Sign out"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-amber-700/25 bg-white text-amber-900"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
-                  <span>Filters</span>
-                  {activeFacetCount > 0 && (
-                    <span className="rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      {activeFacetCount}
-                    </span>
-                  )}
+                  <LogOut className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleOpenGoogleModal}
+              disabled={authLoading}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 shadow-2xs transition hover:border-amber-600 disabled:opacity-60"
+            >
+              <GoogleMark className="h-4 w-4 shrink-0" />
+              <span>
+                {authLoading ? 'Signing in...' : 'Sign in with Google to view Bag'}
+              </span>
+            </button>
+          )}
+        </div>
 
-              <div
-                className={`${
-                  mobileFiltersOpen ? 'flex' : 'hidden'
-                } flex-1 flex-col flex-wrap items-stretch gap-2.5 sm:flex-row sm:items-center lg:flex`}
-              >
-                <select
-                  aria-label="Filter by price"
-                  value={priceFilter}
-                  onChange={(e) => updateParam('price', e.target.value)}
-                  className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
-                >
-                  <option value="ALL">Price: All</option>
-                  <option value="UNDER_1000">Under ₹1,000</option>
-                  <option value="1000_3000">₹1,000 – ₹3,000</option>
-                  <option value="3000_5000">₹3,000 – ₹5,000</option>
-                  <option value="ABOVE_5000">Above ₹5,000</option>
-                </select>
+        {/* Jewellery Type Nav (Always outside collapse) */}
+        <nav
+          ref={navRef}
+          aria-label="Jewellery Types"
+          className="relative z-40 border-t border-amber-900/10 bg-white/95"
+        >
+          <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center justify-start gap-1.5 overflow-x-auto px-3 py-2 sm:px-6 lg:justify-center">
+            <button
+              type="button"
+              onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+                selectedType === 'ALL'
+                  ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
+                  : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
+              }`}
+            >
+              All Jewellery
+            </button>
 
-                <select
-                  aria-label="Filter by color"
-                  value={colorFilter}
-                  onChange={(e) => updateParam('color', e.target.value)}
-                  className="min-w-[180px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
-                >
-                  {colorOptions.map((c) => (
-                    <option key={c} value={c}>
-                      {c === 'ALL' ? 'Color / Finish: All' : c}
-                    </option>
-                  ))}
-                </select>
+            {navGroups.map(({ type, subtypes }) => {
+              const safeSubtypes = Array.isArray(subtypes) ? subtypes : [];
+              const isActiveType =
+                String(selectedType).toLowerCase() === String(type).toLowerCase();
+              const isOpen = openMenuType === type;
 
-                <select
-                  aria-label="Filter by size"
-                  value={sizeFilter}
-                  onChange={(e) => updateParam('size', e.target.value)}
-                  className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
-                >
-                  {sizeOptions.map((s) => (
-                    <option key={s} value={s}>
-                      {s === 'ALL' ? 'Size: All' : s}
-                    </option>
-                  ))}
-                </select>
-
-                {hasActiveFilters && (
+              return (
+                <div key={type} className="shrink-0">
                   <button
                     type="button"
-                    onClick={resetAllFilters}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                    aria-expanded={isOpen}
+                    onClick={(e) => handleToggleTypeMenu(e, type)}
+                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+                      isActiveType || isOpen
+                        ? 'border-amber-700 bg-amber-50 text-amber-900'
+                        : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/60 hover:text-amber-900'
+                    }`}
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Reset
+                    <span>{type}</span>
+                    {safeSubtypes.length > 0 && (
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 text-amber-700 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    )}
                   </button>
-                )}
+                </div>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Search & Filters (Always outside collapse) */}
+        <div className="border-t border-amber-900/10 bg-[#FAF7F2]/90">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2.5 sm:px-6 lg:flex-row lg:items-center">
+            <div className="flex shrink-0 items-center gap-2 lg:w-[290px] xl:w-[320px]">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => updateParam('q', e.target.value, '')}
+                  placeholder="Search rings, necklaces, SKUs..."
+                  className="w-full rounded-full border border-stone-200 bg-white py-2 pl-9 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                />
               </div>
+
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen((v) => !v)}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
+                aria-expanded={mobileFiltersOpen}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
+                <span>Filters</span>
+                {activeFacetCount > 0 && (
+                  <span className="rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {activeFacetCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div
+              className={`${
+                mobileFiltersOpen ? 'flex' : 'hidden'
+              } flex-1 flex-col flex-wrap items-stretch gap-2.5 sm:flex-row sm:items-center lg:flex`}
+            >
+              <select
+                aria-label="Filter by price"
+                value={priceFilter}
+                onChange={(e) => updateParam('price', e.target.value)}
+                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+              >
+                <option value="ALL">Price: All</option>
+                <option value="UNDER_1000">Under ₹1,000</option>
+                <option value="1000_3000">₹1,000 – ₹3,000</option>
+                <option value="3000_5000">₹3,000 – ₹5,000</option>
+                <option value="ABOVE_5000">Above ₹5,000</option>
+              </select>
+
+              <select
+                aria-label="Filter by color"
+                value={colorFilter}
+                onChange={(e) => updateParam('color', e.target.value)}
+                className="min-w-[180px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+              >
+                {colorOptions.map((c) => (
+                  <option key={c} value={c}>
+                    {c === 'ALL' ? 'Color / Finish: All' : c}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter by size"
+                value={sizeFilter}
+                onChange={(e) => updateParam('size', e.target.value)}
+                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+              >
+                {sizeOptions.map((s) => (
+                  <option key={s} value={s}>
+                    {s === 'ALL' ? 'Size: All' : s}
+                  </option>
+                ))}
+              </select>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset
+                </button>
+              )}
             </div>
           </div>
         </div>
