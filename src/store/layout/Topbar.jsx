@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { GoogleLogin } from '@react-oauth/google';
 import {
   ChevronDown,
   RotateCcw,
   Search,
   ShoppingBag,
   SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import { PRODUCT_TYPES } from '../../utils/enums.js';
 import { useCart } from '../context/CartContext.jsx';
@@ -202,10 +204,10 @@ export default function Topbar({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [customerUser, setCustomerUser] = useState(() => readStoredCustomer());
   const [authLoading, setAuthLoading] = useState(false);
+  const [googleModalOpen, setGoogleModalOpen] = useState(false);
 
   const navRef = useRef(null);
   const menuRef = useRef(null);
-  const gsiInitializedRef = useRef(false);
 
   const isCustomerLoggedIn =
     Boolean(customerUser) &&
@@ -287,24 +289,17 @@ export default function Topbar({
       return;
     }
 
-    const gsi = window.google?.accounts?.id;
-    if (!gsi) {
-      notify('Google Sign-In is still loading. Please try again.');
-      return;
-    }
-
-    if (!gsiInitializedRef.current) {
-      gsi.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: (response) => {
-          verifyGoogleCredential(response?.credential);
-        },
-      });
-      gsiInitializedRef.current = true;
-    }
-
-    gsi.prompt();
+    setGoogleModalOpen(true);
   };
+
+  useEffect(() => {
+    if (!googleModalOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setGoogleModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [googleModalOpen]);
 
   const updateParam = (key, value, defaultValue = 'ALL') => {
     const next = new URLSearchParams(searchParams);
@@ -661,6 +656,68 @@ export default function Topbar({
           </div>
         </div>
       </header>
+
+      {googleModalOpen &&
+        !isCustomerLoggedIn &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+            onClick={() => setGoogleModalOpen(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="google-customer-signin-title"
+              className="relative w-full max-w-xs rounded-2xl border border-amber-900/15 bg-[#FAF7F2] p-5 text-center shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setGoogleModalOpen(false)}
+                aria-label="Close sign-in modal"
+                className="absolute right-3 top-3 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-900"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <p
+                id="google-customer-signin-title"
+                className="text-sm font-semibold text-stone-900"
+              >
+                Customer Sign In
+              </p>
+              <p className="mt-1 text-xs text-stone-600">
+                Continue with Google to access your shopping bag.
+              </p>
+
+              <div className="mt-4 flex min-h-[44px] items-center justify-center">
+                {authLoading ? (
+                  <span className="text-xs font-medium text-amber-900">
+                    Verifying sign-in...
+                  </span>
+                ) : (
+                  <GoogleLogin
+                    useOneTap={false}
+                    theme="outline"
+                    size="large"
+                    text="continue_with"
+                    shape="rectangular"
+                    onSuccess={async (credentialResponse) => {
+                      setGoogleModalOpen(false);
+                      await verifyGoogleCredential(credentialResponse?.credential);
+                    }}
+                    onError={() => {
+                      setGoogleModalOpen(false);
+                      notify('Google sign-in was cancelled or failed.');
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {activeDropdownGroup &&
         dropdownSubtypes.length > 0 &&
