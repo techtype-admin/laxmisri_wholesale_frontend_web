@@ -10,6 +10,7 @@ import {
   Search,
   ShoppingBag,
   SlidersHorizontal,
+  Tickets,
   X,
 } from 'lucide-react';
 import { PRODUCT_TYPES } from '../../utils/enums.js';
@@ -356,7 +357,7 @@ export default function Topbar({
     }
 
     const qs = nextParams.toString();
-    navigate(qs ? `/store?${qs}` : '/store');
+    navigate(qs ? `/?${qs}` : '/');
   };
 
   const activeFacetCount =
@@ -377,7 +378,7 @@ export default function Topbar({
     );
     setSearchParams(next, { replace: false });
     setOpenMenuType(null);
-    navigate('/store');
+    navigate('/');
   };
 
   useEffect(() => {
@@ -488,7 +489,7 @@ export default function Topbar({
             </button>
           </div>
 
-          {/* Desktop Auth + Cart */}
+          {/* Desktop Auth + Cart + Tickets */}
           <div className="hidden items-center justify-end gap-2.5 lg:flex">
             {isCustomerLoggedIn ? (
               <>
@@ -523,6 +524,16 @@ export default function Topbar({
                   <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
                     {totalCount}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/tickets')}
+                  aria-label="View tickets"
+                  title="View tickets"
+                  className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800"
+                >
+                  <Tickets className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
                 </button>
               </>
             ) : (
@@ -576,12 +587,26 @@ export default function Topbar({
                     setMobileAccountOpen(false);
                     onOpenCart();
                   }}
+                  aria-label="Open shopping bag"
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
                 >
                   <ShoppingBag className="h-3.5 w-3.5 text-amber-300" />
                   <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
                     {totalCount}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileAccountOpen(false);
+                    navigate('/tickets');
+                  }}
+                  aria-label="View tickets"
+                  title="View tickets"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
+                >
+                  <Tickets className="h-3.5 w-3.5 text-amber-300" />
                 </button>
 
                 <button

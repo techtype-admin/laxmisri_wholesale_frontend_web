@@ -7,6 +7,7 @@ import { CartProvider } from './store/context/CartContext';
 import StoreLayout from './store/layout/Layout';
 import Store from './store/pages/Store';
 import ProductDetail from './store/pages/ProductDetail';
+import Tickets from './store/pages/Tickets';
 
 import Layout from './layout/Layout';
 import Dashboard from './pages/Dashboard';
@@ -30,6 +31,7 @@ function renderAppRoutes() {
               <Route element={<StoreLayout />}>
                 <Route path="/" element={<Store />} />
                 <Route path="/product/:sku" element={<ProductDetail />} />
+                <Route path="/tickets" element={<Tickets />} />
               </Route>
 
               <Route path="/login" element={<Login />} />
