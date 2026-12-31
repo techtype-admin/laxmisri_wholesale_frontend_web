@@ -299,7 +299,7 @@ export default function CartModal({
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-[9999] flex justify-end bg-stone-950/55 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[9999] flex justify-end bg-black/75 backdrop-blur-xs"
           onClick={() => {
             if (!submitting) onClose();
           }}
@@ -308,20 +308,20 @@ export default function CartModal({
           aria-label="Shopping Cart Modal"
         >
           <div
-            className="flex h-full w-full max-w-md flex-col justify-between overflow-hidden border-l border-amber-900/15 bg-[#FAF7F2] text-stone-900 shadow-2xl"
+            className="flex h-full w-full max-w-md flex-col justify-between overflow-hidden border-l border-slate-800/90 bg-[#050811] text-slate-100 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-amber-900/10 bg-white px-5 py-4">
+            <div className="flex items-center justify-between border-b border-slate-800/90 bg-[#0B1221] px-5 py-4">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-800 ring-1 ring-amber-700/20">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-300">
                   <ShoppingBag className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate font-serif text-lg font-bold text-stone-900">
+                  <h2 className="truncate font-serif text-lg font-bold text-slate-100">
                     Jewellery Bag
                   </h2>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-slate-400">
                     {totalCount} {totalCount === 1 ? 'piece' : 'pieces'} selected
                   </p>
                 </div>
@@ -332,28 +332,28 @@ export default function CartModal({
                 onClick={onClose}
                 disabled={submitting}
                 aria-label="Close cart modal"
-                className="shrink-0 cursor-pointer rounded-xl border border-stone-200 bg-[#FAF7F2] p-2 text-stone-600 transition hover:border-amber-600 hover:text-amber-900 disabled:opacity-50"
+                className="shrink-0 cursor-pointer rounded-xl border border-slate-700/80 bg-[#050811] p-2 text-slate-300 transition hover:border-amber-400/60 hover:text-amber-300 disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Buyer Banner */}
-            <div className="flex items-center justify-between gap-2 border-b border-amber-900/10 bg-amber-50/70 px-5 py-2.5 text-xs">
-              <div className="flex min-w-0 items-center gap-2 text-stone-700">
-                <User className="h-3.5 w-3.5 shrink-0 text-amber-800" />
+            <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 bg-[#0A101E] px-5 py-2.5 text-xs">
+              <div className="flex min-w-0 items-center gap-2 text-slate-300">
+                <User className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                 <span className="truncate">
                   {user?.name ? (
                     <>
                       Purchasing as{' '}
-                      <strong className="font-semibold text-stone-900">
+                      <strong className="font-semibold text-amber-300">
                         {user.name}
                       </strong>
                     </>
                   ) : (
                     <>
                       Purchasing as{' '}
-                      <strong className="font-semibold text-stone-900">
+                      <strong className="font-semibold text-amber-300">
                         Guest
                       </strong>
                     </>
@@ -361,7 +361,7 @@ export default function CartModal({
                 </span>
               </div>
               {user?.email && (
-                <span className="shrink-0 text-[11px] text-stone-500">
+                <span className="shrink-0 text-[11px] text-slate-400">
                   {user.email}
                 </span>
               )}
@@ -370,12 +370,12 @@ export default function CartModal({
             {/* Items */}
             <div className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden p-4 sm:p-5">
               {items.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-amber-900/20 bg-white/80 p-8 text-center">
-                  <Sparkles className="h-8 w-8 text-amber-700/50" />
-                  <p className="mt-3 font-serif text-base font-semibold text-stone-800">
+                <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-700/80 bg-[#0B1221] p-8 text-center">
+                  <Sparkles className="h-8 w-8 text-amber-400/60" />
+                  <p className="mt-3 font-serif text-base font-semibold text-slate-100">
                     Your jewellery bag is empty
                   </p>
-                  <p className="mt-1 text-xs text-stone-500">
+                  <p className="mt-1 text-xs text-slate-400">
                     Explore pieces from the storefront to start a booking.
                   </p>
                 </div>
@@ -388,9 +388,9 @@ export default function CartModal({
                   return (
                     <div
                       key={item.sku}
-                      className="flex items-start gap-3 overflow-hidden rounded-2xl border border-amber-900/10 bg-white p-3 shadow-2xs"
+                      className="flex items-start gap-3 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1221] p-3 shadow-sm"
                     >
-                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F4EFE6] ring-1 ring-stone-200/70">
+                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 bg-[#0F172A]">
                         {item.image ? (
                           <img
                             src={item.image}
@@ -398,7 +398,7 @@ export default function CartModal({
                             className="block h-full w-full max-w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[10px] font-medium text-stone-400">
+                          <div className="flex h-full w-full items-center justify-center text-[10px] font-medium text-slate-500">
                             No Img
                           </div>
                         )}
@@ -406,7 +406,7 @@ export default function CartModal({
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="line-clamp-1 font-serif text-sm font-semibold text-stone-900">
+                          <p className="line-clamp-1 font-serif text-sm font-semibold text-slate-100">
                             {title}
                           </p>
                           <button
@@ -414,28 +414,28 @@ export default function CartModal({
                             disabled={submitting}
                             onClick={() => removeFromCart(item.sku)}
                             aria-label={`Remove ${title}`}
-                            className="shrink-0 cursor-pointer rounded-lg p-1 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                            className="shrink-0 cursor-pointer rounded-lg p-1 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300 disabled:opacity-40"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
-                        <p className="mt-0.5 truncate font-mono text-[11px] font-semibold text-amber-800">
+                        <p className="mt-0.5 truncate font-mono text-[11px] font-semibold text-amber-400">
                           SKU: {item.sku}
                         </p>
 
                         <div className="mt-2.5 flex items-center justify-between gap-2">
-                          <div className="inline-flex items-center rounded-xl border border-stone-200 bg-[#FAF7F2]">
+                          <div className="inline-flex items-center rounded-xl border border-slate-700/80 bg-[#050811]">
                             <button
                               type="button"
                               disabled={submitting}
                               onClick={() => updateQty(item.sku, item.qty - 1)}
                               aria-label="Decrease quantity"
-                              className="cursor-pointer p-1.5 text-stone-700 transition hover:text-amber-800 disabled:opacity-40"
+                              className="cursor-pointer p-1.5 text-slate-300 transition hover:text-amber-300 disabled:opacity-40"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
-                            <span className="min-w-[28px] text-center text-xs font-semibold text-stone-900">
+                            <span className="min-w-[28px] text-center text-xs font-semibold text-slate-100">
                               {item.qty}
                             </span>
                             <button
@@ -443,13 +443,13 @@ export default function CartModal({
                               disabled={atMaxStock || submitting}
                               onClick={() => updateQty(item.sku, item.qty + 1)}
                               aria-label="Increase quantity"
-                              className="cursor-pointer p-1.5 text-stone-700 transition hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-35"
+                              className="cursor-pointer p-1.5 text-slate-300 transition hover:text-amber-300 disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
 
-                          <span className="shrink-0 text-sm font-bold text-stone-900">
+                          <span className="shrink-0 text-sm font-bold text-amber-300">
                             ₹
                             {(
                               Number(item.price || 0) * Number(item.qty || 0)
@@ -465,18 +465,18 @@ export default function CartModal({
 
             {/* Slot Booking + Footer */}
             {items.length > 0 && (
-              <div className="space-y-3 border-t border-amber-900/10 bg-white p-4 sm:p-5">
-                <div className="rounded-2xl border border-amber-900/15 bg-[#FAF7F2] p-3">
+              <div className="space-y-3 border-t border-slate-800/90 bg-[#0B1221] p-4 sm:p-5">
+                <div className="rounded-2xl border border-slate-800/90 bg-[#050811] p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-950">
-                      <Calendar className="h-3.5 w-3.5 text-amber-700" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-300">
+                      <Calendar className="h-3.5 w-3.5 text-amber-400" />
                       Slot Booking
                     </span>
                     <button
                       type="button"
                       disabled={submitting}
                       onClick={() => setSlotEnabled((v) => !v)}
-                      className="cursor-pointer text-[11px] font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950 disabled:opacity-50"
+                      className="cursor-pointer text-[11px] font-semibold text-amber-400 underline underline-offset-2 hover:text-amber-300 disabled:opacity-50"
                     >
                       {slotEnabled ? 'Skip slot' : 'Add slot'}
                     </button>
@@ -493,8 +493,8 @@ export default function CartModal({
                             onClick={() => setVisitMode(mode.id)}
                             className={`cursor-pointer rounded-xl border px-2 py-1.5 text-[11px] font-semibold transition ${
                               visitMode === mode.id
-                                ? 'border-amber-700 bg-amber-700 text-white shadow-2xs'
-                                : 'border-stone-200 bg-white text-stone-700 hover:border-amber-500'
+                                ? 'border-amber-300 bg-amber-400 text-slate-950 shadow-sm'
+                                : 'border-slate-700/80 bg-[#0B1221] text-slate-300 hover:border-amber-400/60 hover:text-amber-200'
                             }`}
                           >
                             {mode.label}
@@ -504,8 +504,8 @@ export default function CartModal({
 
                       <div className="grid grid-cols-2 gap-2">
                         <label className="block">
-                          <span className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-stone-500">
-                            <MapPin className="h-3 w-3 text-amber-700" />
+                          <span className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                            <MapPin className="h-3 w-3 text-amber-400" />
                             Date
                           </span>
                           <input
@@ -514,20 +514,20 @@ export default function CartModal({
                             value={slotDate}
                             disabled={submitting}
                             onChange={(e) => setSlotDate(e.target.value)}
-                            className="w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-900 focus:border-amber-600 focus:outline-none"
+                            className="w-full rounded-xl border border-slate-700/80 bg-[#0B1221] px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:border-amber-400 focus:outline-none"
                           />
                         </label>
 
                         <label className="block">
-                          <span className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-stone-500">
-                            <Clock className="h-3 w-3 text-amber-700" />
+                          <span className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                            <Clock className="h-3 w-3 text-amber-400" />
                             Time Slot
                           </span>
                           <select
                             value={slotTime}
                             disabled={submitting}
                             onChange={(e) => setSlotTime(e.target.value)}
-                            className="w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-900 focus:border-amber-600 focus:outline-none"
+                            className="w-full rounded-xl border border-slate-700/80 bg-[#0B1221] px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:border-amber-400 focus:outline-none"
                           >
                             {TIME_SLOTS.map((slot) => (
                               <option key={slot} value={slot}>
@@ -545,7 +545,7 @@ export default function CartModal({
                           disabled={submitting}
                           onChange={(e) => setGuestPhone(e.target.value)}
                           placeholder="Contact phone for slot confirmation (optional)"
-                          className="w-full rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:outline-none"
+                          className="w-full rounded-xl border border-slate-700/80 bg-[#0B1221] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                         />
                       )}
 
@@ -555,23 +555,23 @@ export default function CartModal({
                         disabled={submitting}
                         onChange={(e) => setAddress(e.target.value)}
                         placeholder="Address (for home trial / pickup notes)"
-                        className="w-full rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-700/80 bg-[#0B1221] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                       />
                     </div>
                   )}
                 </div>
 
                 {errorMsg && (
-                  <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                  <p className="rounded-xl border border-rose-500/35 bg-rose-950/50 px-3 py-2 text-xs font-medium text-rose-200">
                     {errorMsg}
                   </p>
                 )}
 
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                     Subtotal
                   </span>
-                  <span className="text-lg font-bold text-stone-900">
+                  <span className="text-lg font-bold text-amber-300">
                     ₹{Number(subtotal || 0).toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -581,7 +581,7 @@ export default function CartModal({
                     type="button"
                     disabled={submitting}
                     onClick={handleCheckWithStore}
-                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-emerald-700 hover:to-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-emerald-500 hover:to-green-500 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? (
                       <>
@@ -601,7 +601,7 @@ export default function CartModal({
                   type="button"
                   disabled={submitting}
                   onClick={clearCart}
-                  className="w-full cursor-pointer text-center text-xs font-medium text-stone-500 transition hover:text-rose-600 disabled:opacity-40"
+                  className="w-full cursor-pointer text-center text-xs font-medium text-slate-400 transition hover:text-rose-400 disabled:opacity-40"
                 >
                   Clear Bag
                 </button>
@@ -614,26 +614,26 @@ export default function CartModal({
       {/* Dedicated Ticket Created Modal */}
       {ticketModalOpen && createdTicket && (
         <div
-          className="fixed inset-0 z-[10000] flex items-center justify-center bg-stone-950/65 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
           onClick={() => setTicketModalOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Ticket Created Modal"
         >
           <div
-            className="w-full max-w-sm overflow-hidden rounded-3xl border border-amber-900/15 bg-[#FAF7F2] text-stone-900 shadow-2xl"
+            className="w-full max-w-sm overflow-hidden rounded-3xl border border-slate-700/90 bg-[#0B1221] text-slate-100 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-amber-900/10 bg-white px-5 py-4">
+            <div className="flex items-start justify-between border-b border-slate-800/90 bg-[#050811] px-5 py-4">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/25">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
                   <Ticket className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="font-serif text-lg font-bold text-stone-900">
+                  <h3 className="font-serif text-lg font-bold text-slate-100">
                     Ticket has been created
                   </h3>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-slate-400">
                     Your slot request is ready for store review.
                   </p>
                 </div>
@@ -643,27 +643,27 @@ export default function CartModal({
                 type="button"
                 onClick={() => setTicketModalOpen(false)}
                 aria-label="Close ticket modal"
-                className="cursor-pointer rounded-xl border border-stone-200 bg-[#FAF7F2] p-1.5 text-stone-600 transition hover:border-amber-600 hover:text-amber-900"
+                className="cursor-pointer rounded-xl border border-slate-700/80 bg-[#0B1221] p-1.5 text-slate-300 transition hover:border-amber-400/60 hover:text-amber-300"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-4 p-5">
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5">
+              <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                       Ticket ID
                     </p>
-                    <p className="font-mono text-base font-bold text-emerald-950">
+                    <p className="font-mono text-base font-bold text-white">
                       {createdTicket.ticketid}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopyTicket(createdTicket.ticketid)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-emerald-400/40 bg-[#050811] px-2.5 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
                   >
                     {copiedTicket ? (
                       <Check className="h-3.5 w-3.5" />
@@ -674,8 +674,8 @@ export default function CartModal({
                   </button>
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-emerald-900">
-                  <span className="rounded-full bg-white px-2 py-0.5 font-semibold ring-1 ring-emerald-200">
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-emerald-200">
+                  <span className="rounded-full border border-emerald-400/30 bg-[#050811] px-2 py-0.5 font-semibold">
                     Status: {createdTicket.status || 'OPEN'}
                   </span>
                   {createdTicket.slotBooking?.date && (
@@ -693,7 +693,7 @@ export default function CartModal({
                 <Link
                   to={ticketStatusUrl}
                   onClick={() => setTicketModalOpen(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-semibold text-amber-50 shadow-sm transition hover:bg-amber-800"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.2)] transition hover:bg-amber-300"
                 >
                   Check your ticket status
                   <ArrowRight className="h-4 w-4" />
@@ -704,7 +704,7 @@ export default function CartModal({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-emerald-700 hover:to-green-700"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-emerald-500 hover:to-green-500"
                   >
                     <MessageCircle className="h-4 w-4" />
                     Open WhatsApp again

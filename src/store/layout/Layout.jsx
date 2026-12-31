@@ -9,7 +9,7 @@ export default function StoreLayout() {
   const [cartOpen, setCartOpen] = useState(false);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FAF7F2] text-stone-900">
+    <div className="min-h-screen overflow-x-clip bg-[#050811] text-slate-100">
       <Topbar onOpenCart={() => setCartOpen(true)} />
 
       <main className="mx-auto max-w-[1440px] space-y-4 px-3 py-4 sm:px-6 sm:py-5">

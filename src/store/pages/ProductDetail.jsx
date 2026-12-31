@@ -474,9 +474,9 @@ export default function ProductDetail() {
           <Link
             key={rel.sku}
             to={`/product/${encodeURIComponent(rel.sku)}`}
-            className="group flex flex-col overflow-hidden rounded-xl border border-amber-900/10 bg-[#FAF7F2]/60 transition hover:border-amber-600/40 hover:bg-white hover:shadow-md"
+            className="group flex flex-col overflow-hidden rounded-xl border border-slate-800/90 bg-[#050811] transition hover:-translate-y-0.5 hover:border-amber-400/50 hover:shadow-lg"
           >
-            <div className="relative aspect-square w-full overflow-hidden bg-[#F4EFE6]">
+            <div className="relative aspect-square w-full overflow-hidden bg-[#0F172A]">
               {relImg ? (
                 <img
                   src={relImg}
@@ -486,11 +486,11 @@ export default function ProductDetail() {
                 />
               ) : (
                 <div className="flex h-full items-center justify-center">
-                  <Gem className="h-6 w-6 text-amber-700/40" />
+                  <Gem className="h-6 w-6 text-amber-400/50" />
                 </div>
               )}
               {relInBag && (
-                <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-700/95 px-2 py-0.5 text-[10px] font-semibold text-white">
+                <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-bold text-slate-950">
                   <Check className="h-3 w-3" />
                   In Bag
                 </span>
@@ -499,21 +499,21 @@ export default function ProductDetail() {
 
             <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold text-amber-800/80">
+                <p className="font-mono text-[10px] font-semibold text-amber-400">
                   {rel.sku}
                 </p>
-                <h3 className="mt-0.5 line-clamp-2 text-xs font-semibold text-stone-900 group-hover:text-amber-900 sm:text-sm">
+                <h3 className="mt-0.5 line-clamp-2 text-xs font-semibold text-slate-100 group-hover:text-amber-300 sm:text-sm">
                   {relTitle}
                 </h3>
               </div>
 
               <div className="mt-2 flex items-center justify-between gap-1">
-                <span className="text-sm font-bold text-stone-900">
+                <span className="text-sm font-bold text-amber-300">
                   ₹{Number(rel.price || 0).toLocaleString('en-IN')}
                 </span>
                 <span
                   className={`text-[10px] font-semibold ${
-                    relStock > 0 ? 'text-emerald-700' : 'text-rose-600'
+                    relStock > 0 ? 'text-emerald-400' : 'text-rose-400'
                   }`}
                 >
                   {relStock > 0 ? 'In Stock' : 'Sold out'}
@@ -531,11 +531,11 @@ export default function ProductDetail() {
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}
-          className="animate-pulse rounded-xl border border-stone-100 bg-[#FAF7F2] p-2.5"
+          className="animate-pulse rounded-xl border border-slate-800/90 bg-[#050811] p-2.5"
         >
-          <div className="aspect-square w-full rounded-lg bg-stone-200/70" />
-          <div className="mt-2.5 h-3.5 w-3/4 rounded bg-stone-200/70" />
-          <div className="mt-2 h-4 w-1/2 rounded bg-stone-200/70" />
+          <div className="aspect-square w-full rounded-lg bg-slate-800/70" />
+          <div className="mt-2.5 h-3.5 w-3/4 rounded bg-slate-800/70" />
+          <div className="mt-2 h-4 w-1/2 rounded bg-slate-800/70" />
         </div>
       ))}
     </div>
@@ -543,7 +543,7 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-amber-900/10 bg-white py-12 shadow-sm">
+      <div className="rounded-2xl border border-slate-800/90 bg-[#0B1221] py-12 shadow-lg">
         <LaxmiLoader
           src="/logo.png"
           label="Loading piece details..."
@@ -555,14 +555,14 @@ export default function ProductDetail() {
 
   if (error || !product) {
     return (
-      <div className="rounded-2xl border border-amber-900/10 bg-white p-8 text-center shadow-sm">
-        <Gem className="mx-auto mb-3 h-8 w-8 text-amber-700/60" />
-        <p className="font-serif text-lg font-semibold text-stone-900">
+      <div className="rounded-2xl border border-slate-800/90 bg-[#0B1221] p-8 text-center text-slate-100 shadow-lg">
+        <Gem className="mx-auto mb-3 h-8 w-8 text-amber-400/70" />
+        <p className="font-serif text-lg font-semibold text-slate-100">
           {error || 'Product not found'}
         </p>
         <Link
           to="/store"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-700 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-amber-800 hover:to-amber-700"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.2)] transition hover:bg-amber-300"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Store
@@ -638,23 +638,23 @@ export default function ProductDetail() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-slate-100">
       {toast && (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-300/80 bg-stone-900 px-4 py-3 text-xs font-medium text-amber-100 shadow-lg sm:text-sm">
+        <div className="flex items-center gap-2 rounded-xl border border-amber-400/35 bg-[#0B1221] px-4 py-3 text-xs font-medium text-amber-200 shadow-[0_0_24px_rgba(251,191,36,0.12)] sm:text-sm">
           <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
           <span>{toast}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-7 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 gap-6 rounded-2xl border border-slate-800/90 bg-[#0B1221] p-4 shadow-lg sm:p-7 lg:grid-cols-12 lg:gap-8">
         {/* Gallery Section */}
         <div className="space-y-3 lg:col-span-6">
           {activeMedia?.kind === 'video' ? (
             <div
-              className={`relative w-full overflow-hidden rounded-2xl border border-amber-900/10 ${
+              className={`relative w-full overflow-hidden rounded-2xl border border-slate-800/90 ${
                 activeMedia.platform === 'Instagram'
-                  ? 'h-[540px] bg-white sm:h-[620px]'
-                  : 'aspect-square max-h-[540px] bg-stone-950'
+                  ? 'h-[540px] bg-[#050811] sm:h-[620px]'
+                  : 'aspect-square max-h-[540px] bg-[#050811]'
               }`}
             >
               {activeMedia.embedUrl ? (
@@ -671,19 +671,19 @@ export default function ProductDetail() {
                   loading="lazy"
                   className={
                     activeMedia.platform === 'Instagram'
-                      ? 'mx-auto block h-full w-full border-0 bg-white sm:max-w-[420px]'
+                      ? 'mx-auto block h-full w-full border-0 bg-[#050811] sm:max-w-[420px]'
                       : 'block h-full w-full border-0'
                   }
                 />
               ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-amber-100">
-                  <Video className="h-8 w-8 text-amber-300" />
+                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-amber-200">
+                  <Video className="h-8 w-8 text-amber-400" />
                   <p className="text-sm font-medium">{activeMedia.label}</p>
                   <a
                     href={activeMedia.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
                   >
                     Open Video
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -691,7 +691,7 @@ export default function ProductDetail() {
                 </div>
               )}
 
-              <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-stone-950/80 px-2.5 py-1 text-xs font-medium text-amber-100 backdrop-blur-xs">
+              <span className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-slate-700/80 bg-[#050811]/85 px-2.5 py-1 text-xs font-medium text-amber-300 backdrop-blur-xs">
                 {activeMediaIdx + 1} / {mediaItems.length}
               </span>
             </div>
@@ -708,7 +708,7 @@ export default function ProductDetail() {
                 }
               }}
               aria-label={currentImg ? `Zoom ${title}` : undefined}
-              className={`group relative aspect-square max-h-[540px] w-full overflow-hidden rounded-2xl border border-amber-900/10 bg-[#F4EFE6] ${
+              className={`group relative aspect-square max-h-[540px] w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0F172A] ${
                 currentImg ? 'cursor-zoom-in' : ''
               }`}
             >
@@ -722,21 +722,21 @@ export default function ProductDetail() {
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
               ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-stone-400">
-                  <Gem className="h-8 w-8 text-amber-700/40" />
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-slate-500">
+                  <Gem className="h-8 w-8 text-amber-400/50" />
                   <span>No Image Available</span>
                 </div>
               )}
 
               {currentImg && (
-                <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 opacity-90 backdrop-blur-xs transition group-hover:opacity-100">
-                  <ZoomIn className="h-3.5 w-3.5 text-amber-300" />
+                <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-[#050811]/85 px-2.5 py-1 text-xs font-medium text-amber-200 opacity-90 backdrop-blur-xs transition group-hover:opacity-100">
+                  <ZoomIn className="h-3.5 w-3.5 text-amber-400" />
                   Click to zoom
                 </span>
               )}
 
               {mediaItems.length > 1 && (
-                <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-stone-950/75 px-2.5 py-1 text-xs font-medium text-amber-100 backdrop-blur-xs">
+                <span className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-slate-700/80 bg-[#050811]/85 px-2.5 py-1 text-xs font-medium text-amber-300 backdrop-blur-xs">
                   {activeMediaIdx + 1} / {mediaItems.length}
                 </span>
               )}
@@ -754,16 +754,16 @@ export default function ProductDetail() {
                       type="button"
                       onClick={() => setActiveMediaIdx(idx)}
                       title={item.label}
-                      className={`flex h-16 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 bg-stone-900 px-2 text-amber-100 transition sm:h-20 sm:w-24 ${
+                      className={`flex h-16 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 bg-[#050811] px-2 text-amber-200 transition sm:h-20 sm:w-24 ${
                         isSelected
-                          ? 'border-amber-500 ring-2 ring-amber-500/25'
-                          : 'border-stone-700 opacity-80 hover:opacity-100'
+                          ? 'border-amber-400 ring-2 ring-amber-400/25'
+                          : 'border-slate-700/80 opacity-80 hover:opacity-100'
                       }`}
                     >
                       <img
                         src="/logo.png"
                         alt="Laxmi Sri Art & Jewellers"
-                        className="h-7 w-7 rounded-full border border-amber-400/50 bg-white object-contain p-0.5 sm:h-8 sm:w-8"
+                        className="h-7 w-7 rounded-full border border-amber-400/50 bg-[#0B1221] object-contain p-0.5 sm:h-8 sm:w-8"
                       />
                       <span className="line-clamp-1 text-[10px] font-semibold">
                         {item.shortLabel}
@@ -779,8 +779,8 @@ export default function ProductDetail() {
                     onClick={() => setActiveMediaIdx(idx)}
                     className={`h-16 w-16 cursor-pointer overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-20 ${
                       isSelected
-                        ? 'border-amber-700 ring-2 ring-amber-500/20'
-                        : 'border-stone-200 opacity-75 hover:opacity-100'
+                        ? 'border-amber-400 ring-2 ring-amber-400/25'
+                        : 'border-slate-800 opacity-75 hover:opacity-100'
                     }`}
                   >
                     <img
@@ -805,38 +805,38 @@ export default function ProductDetail() {
         <div className="flex flex-col justify-between space-y-6 lg:col-span-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full bg-amber-50 px-3 py-1 font-mono font-bold text-amber-900 ring-1 ring-amber-600/20">
+              <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono font-bold text-amber-300">
                 SKU: {product.sku}
               </span>
-              <span className="rounded-full bg-[#FAF7F2] px-3 py-1 font-semibold text-stone-700 ring-1 ring-stone-200/80">
+              <span className="rounded-full border border-slate-700/80 bg-[#050811] px-3 py-1 font-semibold text-slate-300">
                 {category}
               </span>
               {collections.map((col) => (
                 <span
                   key={col}
-                  className="rounded-full border border-amber-700/20 bg-amber-50/50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800"
+                  className="rounded-full border border-amber-400/20 bg-[#050811] px-2.5 py-0.5 text-[11px] font-medium text-amber-200"
                 >
                   {col}
                 </span>
               ))}
             </div>
 
-            <h1 className="font-serif text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+            <h1 className="font-serif text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
               {title}
             </h1>
 
-            <div className="flex flex-wrap items-baseline gap-4 border-b border-stone-100 pb-4">
-              <span className="text-3xl font-bold tracking-tight text-stone-900">
+            <div className="flex flex-wrap items-baseline gap-4 border-b border-slate-800/90 pb-4">
+              <span className="text-3xl font-bold tracking-tight text-amber-300">
                 ₹{Number(product.price || 0).toLocaleString('en-IN')}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 text-sm font-semibold ${
-                  stock > 0 ? 'text-emerald-700' : 'text-rose-600'
+                  stock > 0 ? 'text-emerald-400' : 'text-rose-400'
                 }`}
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    stock > 0 ? 'bg-emerald-600' : 'bg-rose-500'
+                    stock > 0 ? 'bg-emerald-400' : 'bg-rose-400'
                   }`}
                 />
                 {stock > 0 ? `In Stock (${stock})` : 'Sold out'}
@@ -844,40 +844,40 @@ export default function ProductDetail() {
             </div>
 
             {(color || size || product.productType || catalogLinks.length > 0) && (
-              <dl className="grid grid-cols-2 gap-3 rounded-xl border border-amber-900/10 bg-[#FAF7F2] p-3.5 text-xs sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800/90 bg-[#050811] p-3.5 text-xs sm:grid-cols-4">
                 {product.productType && (
                   <div>
-                    <dt className="uppercase tracking-wider text-stone-500">
+                    <dt className="uppercase tracking-wider text-slate-400">
                       Type
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-stone-900">
+                    <dd className="mt-0.5 font-semibold text-slate-100">
                       {product.productType}
                     </dd>
                   </div>
                 )}
                 {color && (
                   <div>
-                    <dt className="uppercase tracking-wider text-stone-500">
+                    <dt className="uppercase tracking-wider text-slate-400">
                       Color / Finish
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-stone-900">
+                    <dd className="mt-0.5 font-semibold text-slate-100">
                       {color}
                     </dd>
                   </div>
                 )}
                 {size && (
                   <div>
-                    <dt className="uppercase tracking-wider text-stone-500">
+                    <dt className="uppercase tracking-wider text-slate-400">
                       Size
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-stone-900">
+                    <dd className="mt-0.5 font-semibold text-slate-100">
                       {size}
                     </dd>
                   </div>
                 )}
                 {catalogLinks.length > 0 && (
                   <div>
-                    <dt className="uppercase tracking-wider text-stone-500">
+                    <dt className="uppercase tracking-wider text-slate-400">
                       Catalog
                     </dt>
                     <dd className="mt-0.5 flex flex-wrap gap-1.5">
@@ -887,9 +887,9 @@ export default function ProductDetail() {
                           href={cat.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-amber-800 underline decoration-amber-700/40 underline-offset-2 transition hover:text-amber-950"
+                          className="inline-flex items-center gap-1 font-semibold text-amber-300 underline decoration-amber-400/40 underline-offset-2 transition hover:text-amber-200"
                         >
-                          <FolderOpen className="h-3.5 w-3.5 text-amber-700" />
+                          <FolderOpen className="h-3.5 w-3.5 text-amber-400" />
                           {cat.label}
                           <ExternalLink className="h-3 w-3" />
                         </a>
@@ -901,18 +901,18 @@ export default function ProductDetail() {
             )}
 
             {product.description && (
-              <p className="text-sm leading-relaxed text-stone-600">
+              <p className="text-sm leading-relaxed text-slate-300">
                 {product.description}
               </p>
             )}
           </div>
 
-          <div className="space-y-4 border-t border-amber-900/10 pt-5">
+          <div className="space-y-4 border-t border-slate-800/90 pt-5">
             {stock > 0 && (
               <div className="flex items-center gap-3">
                 <label
                   htmlFor="detail-qty"
-                  className="text-xs font-bold uppercase tracking-wider text-stone-600"
+                  className="text-xs font-bold uppercase tracking-wider text-slate-400"
                 >
                   Quantity
                 </label>
@@ -930,7 +930,7 @@ export default function ProductDetail() {
                       )
                     )
                   }
-                  className="w-24 rounded-xl border border-stone-200 bg-[#FAF7F2] px-3 py-2 text-sm font-semibold text-stone-900 focus:border-amber-600 focus:bg-white focus:outline-none"
+                  className="w-24 rounded-xl border border-slate-700/80 bg-[#050811] px-3 py-2 text-sm font-semibold text-slate-100 focus:border-amber-400 focus:outline-none"
                 />
               </div>
             )}
@@ -940,10 +940,10 @@ export default function ProductDetail() {
                 type="button"
                 disabled={stock <= 0}
                 onClick={handleAddToCart}
-                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   added || isInBag
-                    ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                    : 'bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm hover:from-amber-800 hover:to-amber-700'
+                    ? 'bg-emerald-400 text-slate-950 hover:bg-emerald-300'
+                    : 'bg-amber-400 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.2)] hover:bg-amber-300'
                 }`}
               >
                 {added || isInBag ? (
@@ -963,7 +963,7 @@ export default function ProductDetail() {
                 type="button"
                 disabled={stock <= 0}
                 onClick={handleBuyNow}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-amber-50 shadow-sm transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-[#050811] px-5 py-3 text-sm font-bold text-amber-300 transition hover:bg-amber-400/15 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Book Now
               </button>
@@ -971,12 +971,12 @@ export default function ProductDetail() {
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-700 transition hover:border-amber-600 hover:text-amber-900"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#050811] px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300"
               >
                 {copied ? (
-                  <Check className="h-4 w-4 text-emerald-700" />
+                  <Check className="h-4 w-4 text-emerald-400" />
                 ) : (
-                  <Share2 className="h-4 w-4" />
+                  <Share2 className="h-4 w-4 text-amber-400" />
                 )}
                 {copied ? 'Copied' : 'Share'}
               </button>
@@ -984,7 +984,7 @@ export default function ProductDetail() {
 
             {marketLinks.length > 0 && (
               <div className="pt-2">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Also Listed On
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -994,10 +994,10 @@ export default function ProductDetail() {
                       href={item.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-[#FAF7F2] px-3.5 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-amber-600 hover:text-amber-900"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#050811] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300"
                     >
                       {item.label}
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3 w-3 text-amber-400" />
                     </a>
                   ))}
                 </div>
@@ -1009,13 +1009,13 @@ export default function ProductDetail() {
 
       {/* Similar Products */}
       {(relatedLoading || relatedProducts.length > 0) && (
-        <section className="rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-3 border-b border-amber-900/10 pb-3">
+        <section className="rounded-2xl border border-slate-800/90 bg-[#0B1221] p-4 shadow-lg sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-800/90 pb-3">
             <div>
-              <h2 className="font-serif text-lg font-bold text-stone-900 sm:text-xl">
+              <h2 className="font-serif text-lg font-bold text-slate-100 sm:text-xl">
                 Similar Products
               </h2>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-slate-400">
                 {product.productType
                   ? `More ${product.productType} pieces`
                   : `More designs in ${category}`}
@@ -1024,7 +1024,7 @@ export default function ProductDetail() {
             {product.productType && (
               <Link
                 to={`/store?type=${encodeURIComponent(product.productType)}`}
-                className="inline-flex items-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20"
               >
                 View All
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1040,19 +1040,19 @@ export default function ProductDetail() {
 
       {/* Other Products */}
       {(relatedLoading || otherProducts.length > 0) && (
-        <section className="rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-3 border-b border-amber-900/10 pb-3">
+        <section className="rounded-2xl border border-slate-800/90 bg-[#0B1221] p-4 shadow-lg sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-800/90 pb-3">
             <div>
-              <h2 className="font-serif text-lg font-bold text-stone-900 sm:text-xl">
+              <h2 className="font-serif text-lg font-bold text-slate-100 sm:text-xl">
                 Other Products
               </h2>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-slate-400">
                 Explore more pieces from our collection
               </p>
             </div>
             <Link
               to="/store"
-              className="inline-flex items-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+              className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20"
             >
               View All
               <ChevronRight className="h-3.5 w-3.5" />
@@ -1072,17 +1072,17 @@ export default function ProductDetail() {
             aria-modal="true"
             aria-label={`${title} image zoom`}
             onClick={closeZoomModal}
-            className="fixed inset-0 z-[9999] flex flex-col bg-stone-950/95"
+            className="fixed inset-0 z-[9999] flex flex-col bg-[#050811]/95 backdrop-blur-sm"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center justify-between gap-3 border-b border-amber-500/20 bg-stone-950 px-4 py-3 text-amber-50 sm:px-6"
+              className="flex items-center justify-between gap-3 border-b border-slate-800/90 bg-[#0B1221] px-4 py-3 text-slate-100 sm:px-6"
             >
               <div className="min-w-0">
-                <p className="truncate font-serif text-sm font-semibold sm:text-base">
+                <p className="truncate font-serif text-sm font-semibold text-amber-200 sm:text-base">
                   {title}
                 </p>
-                <p className="text-xs text-amber-200/75">
+                <p className="text-xs text-slate-400">
                   SKU: {product.sku}
                   {images.length > 1
                     ? ` • ${Math.max(1, images.indexOf(currentImg) + 1)} / ${images.length}`
@@ -1096,12 +1096,12 @@ export default function ProductDetail() {
                   onClick={() => setZoomClamped(zoomScale - ZOOM_STEP)}
                   disabled={zoomScale <= MIN_ZOOM}
                   aria-label="Zoom out"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-50 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-700/80 bg-[#050811] text-amber-200 transition hover:border-amber-400/60 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ZoomOut className="h-4 w-4" />
                 </button>
 
-                <span className="min-w-[3.5rem] text-center font-mono text-xs font-semibold text-amber-200">
+                <span className="min-w-[3.5rem] text-center font-mono text-xs font-semibold text-amber-300">
                   {Math.round(zoomScale * 100)}%
                 </span>
 
@@ -1110,7 +1110,7 @@ export default function ProductDetail() {
                   onClick={() => setZoomClamped(zoomScale + ZOOM_STEP)}
                   disabled={zoomScale >= MAX_ZOOM}
                   aria-label="Zoom in"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-50 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-700/80 bg-[#050811] text-amber-200 transition hover:border-amber-400/60 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ZoomIn className="h-4 w-4" />
                 </button>
@@ -1120,7 +1120,7 @@ export default function ProductDetail() {
                   onClick={resetZoom}
                   disabled={zoomScale === 1 && pan.x === 0 && pan.y === 0}
                   aria-label="Reset zoom"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-50 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-700/80 bg-[#050811] text-amber-200 transition hover:border-amber-400/60 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -1129,7 +1129,7 @@ export default function ProductDetail() {
                   type="button"
                   onClick={closeZoomModal}
                   aria-label="Close zoom modal"
-                  className="ml-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-amber-400/30 bg-amber-600/90 text-white transition hover:bg-amber-500"
+                  className="ml-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-amber-400 text-slate-950 transition hover:bg-amber-300"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1154,7 +1154,7 @@ export default function ProductDetail() {
                       stepImage(-1);
                     }}
                     aria-label="Previous image"
-                    className="absolute left-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/90 text-amber-100 transition hover:bg-stone-800 sm:left-6"
+                    className="absolute left-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-700/80 bg-[#0B1221]/90 text-amber-200 transition hover:border-amber-400/60 sm:left-6"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -1165,7 +1165,7 @@ export default function ProductDetail() {
                       stepImage(1);
                     }}
                     aria-label="Next image"
-                    className="absolute right-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-stone-900/90 text-amber-100 transition hover:bg-stone-800 sm:right-6"
+                    className="absolute right-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-700/80 bg-[#0B1221]/90 text-amber-200 transition hover:border-amber-400/60 sm:right-6"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -1203,7 +1203,7 @@ export default function ProductDetail() {
             {images.length > 1 && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="flex items-center justify-center gap-2 overflow-x-auto border-t border-amber-500/20 bg-stone-950 px-4 py-3"
+                className="flex items-center justify-center gap-2 overflow-x-auto border-t border-slate-800/90 bg-[#0B1221] px-4 py-3"
               >
                 {images.map((url, idx) => (
                   <button
@@ -1216,7 +1216,7 @@ export default function ProductDetail() {
                     className={`h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition sm:h-14 sm:w-14 ${
                       currentImg === url
                         ? 'border-amber-400 ring-2 ring-amber-400/30'
-                        : 'border-white/15 opacity-60 hover:opacity-100'
+                        : 'border-slate-700/80 opacity-60 hover:opacity-100'
                     }`}
                   >
                     <img

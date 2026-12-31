@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ShoppingBag,
-  Gem,
   Sparkles,
   Share2,
   Check,
@@ -59,8 +58,7 @@ const JEWELRY_STYLES = `
     );
     animation: goldShimmer 3.6s ease-in-out infinite;
   }
-  
- 
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -360,7 +358,7 @@ export default function Store() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 text-slate-100">
       <style>{JEWELRY_STYLES}</style>
 
       {activeDropdownGroup &&
@@ -370,23 +368,23 @@ export default function Store() {
           <div
             ref={menuRef}
             style={{ top: `${menuPos.top}px`, left: `${menuPos.left}px` }}
-            className="fixed z-[9999] w-60 rounded-xl border border-amber-900/15 bg-white p-1.5 shadow-2xl"
+            className="fixed z-[9999] w-60 rounded-xl border border-slate-800/90 bg-[#0B1221] p-1.5 shadow-2xl"
           >
             <button
               type="button"
               onClick={() => setTypeFilterInUrl(activeDropdownGroup.type, 'ALL')}
-              className="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-bold tracking-wide text-amber-900 hover:bg-amber-50"
+              className="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-bold tracking-wide text-amber-300 hover:bg-amber-400/10"
             >
               All {activeDropdownGroup.type}
             </button>
-            <div className="my-1 border-t border-stone-100" />
+            <div className="my-1 border-t border-slate-800/90" />
             <ul className="max-h-64 space-y-0.5 overflow-y-auto">
               {activeDropdownGroup.subtypes.map((sub) => (
                 <li key={sub}>
                   <button
                     type="button"
                     onClick={() => setTypeFilterInUrl(activeDropdownGroup.type, sub)}
-                    className="w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-medium text-stone-700 hover:bg-[#FAF7F2] hover:text-amber-900"
+                    className="w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-medium text-slate-300 hover:bg-[#050811] hover:text-amber-300"
                   >
                     {sub}
                   </button>
@@ -398,18 +396,18 @@ export default function Store() {
         )}
 
       {toast && (
-        <div className="animate-jewel-card flex items-center gap-2 rounded-xl border border-amber-300/80 bg-stone-900 px-4 py-3 text-xs font-medium text-amber-100 shadow-lg sm:text-sm">
+        <div className="animate-jewel-card flex items-center gap-2 rounded-xl border border-amber-400/35 bg-[#0B1221] px-4 py-3 text-xs font-medium text-amber-200 shadow-lg sm:text-sm">
           <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
           <span>{toast}</span>
         </div>
       )}
 
       {selectedType !== 'ALL' && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
           <button
             type="button"
             onClick={() => setTypeFilterInUrl('ALL', 'ALL')}
-            className="cursor-pointer hover:text-amber-800"
+            className="cursor-pointer hover:text-amber-300"
           >
             All Jewellery
           </button>
@@ -419,8 +417,8 @@ export default function Store() {
             onClick={() => setTypeFilterInUrl(selectedType, 'ALL')}
             className={`cursor-pointer ${
               selectedSubType === 'ALL'
-                ? 'font-semibold text-amber-900'
-                : 'hover:text-amber-800'
+                ? 'font-semibold text-amber-300'
+                : 'hover:text-amber-300'
             }`}
           >
             {selectedType}
@@ -428,7 +426,7 @@ export default function Store() {
           {selectedSubType !== 'ALL' && (
             <>
               <span>/</span>
-              <span className="font-semibold text-amber-900">
+              <span className="font-semibold text-amber-300">
                 {selectedSubType}
               </span>
             </>
@@ -437,7 +435,7 @@ export default function Store() {
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-amber-900/10 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0B1221] shadow-lg">
           <LaxmiLoader
             src="/logo.png"
             label="Curating your jewellery showcase..."
@@ -445,16 +443,16 @@ export default function Store() {
           />
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+        <div className="rounded-2xl border border-rose-500/35 bg-rose-950/50 p-6 text-sm text-rose-200">
           {error}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="space-y-3 rounded-2xl border border-amber-900/10 bg-white p-12 text-center text-sm text-stone-500 shadow-sm">
+        <div className="space-y-3 rounded-2xl border border-slate-800/90 bg-[#0B1221] p-12 text-center text-sm text-slate-400 shadow-lg">
           <p>No updated jewellery pieces match your current filters.</p>
           <button
             type="button"
             onClick={resetAllFilters}
-            className="inline-flex cursor-pointer items-center justify-center rounded-full border border-amber-700/25 bg-amber-50 px-4 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+            className="inline-flex cursor-pointer items-center justify-center rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20"
           >
             Reset Filters
           </button>
@@ -483,12 +481,12 @@ export default function Store() {
               <article
                 key={cardKey}
                 style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
-                className="animate-jewel-card group flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-amber-900/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-950/10"
+                className="animate-jewel-card group flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1221] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-400/45 hover:shadow-xl hover:shadow-black/50"
               >
                 <div className="min-w-0">
                   <Link
                     to={`/product/${encodeURIComponent(product.sku)}`}
-                    className="relative block h-40 w-full overflow-hidden bg-[#F4EFE6] sm:h-52 md:h-56"
+                    className="relative block h-40 w-full overflow-hidden bg-[#050811] sm:h-52 md:h-56"
                   >
                     {primaryImg && !brokenImageKeys[cardKey] ? (
                       <img
@@ -504,21 +502,26 @@ export default function Store() {
                         className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-stone-400">
-                        <Gem className="h-6 w-6 text-amber-700/40" />
-                        <span>No Image</span>
+                      <div className="flex h-full w-full items-center justify-center overflow-hidden px-2">
+                        <div className="scale-[0.58]">
+                          <LaxmiLoader
+                            src="/logo.png"
+                            label="No Image"
+                            variant="halo"
+                          />
+                        </div>
                       </div>
                     )}
 
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/45 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-                    <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-stone-900 opacity-0 shadow-sm backdrop-blur-xs transition duration-300 group-hover:opacity-100 sm:bottom-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-[11px]">
-                      <Eye className="h-3 w-3 text-amber-700" />
+                    <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-slate-700/80 bg-[#050811]/95 px-2 py-0.5 text-[10px] font-semibold text-amber-200 opacity-0 shadow-sm backdrop-blur-xs transition duration-300 group-hover:opacity-100 sm:bottom-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                      <Eye className="h-3 w-3 text-amber-400" />
                       <span className="hidden sm:inline">Inspect Piece</span>
                     </span>
 
                     {customerImages.length > 1 && (
-                      <span className="absolute bottom-2 right-2 rounded-full bg-stone-950/75 px-2 py-0.5 text-[10px] font-medium text-amber-100 backdrop-blur-xs sm:bottom-3 sm:right-3 sm:px-2.5 sm:text-[11px]">
+                      <span className="absolute bottom-2 right-2 rounded-full border border-slate-700/80 bg-[#050811]/85 px-2 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-xs sm:bottom-3 sm:right-3 sm:px-2.5 sm:text-[11px]">
                         +{customerImages.length - 1} views
                       </span>
                     )}
@@ -526,39 +529,39 @@ export default function Store() {
 
                   <div className="p-2.5 sm:p-4">
                     <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs">
-                      <span className="truncate font-mono font-semibold text-amber-800">
+                      <span className="truncate font-mono font-semibold text-amber-400">
                         {product.sku}
                       </span>
-                      <span className="max-w-[55%] truncate rounded-full bg-[#FAF7F2] px-2 py-0.5 text-[10px] font-medium text-stone-600 ring-1 ring-stone-200/80 sm:max-w-none sm:px-2.5 sm:text-[11px]">
+                      <span className="max-w-[55%] truncate rounded-full border border-slate-700/80 bg-[#050811] px-2 py-0.5 text-[10px] font-medium text-slate-300 sm:max-w-none sm:px-2.5 sm:text-[11px]">
                         {cat}
                       </span>
                     </div>
 
                     <Link
                       to={`/product/${encodeURIComponent(product.sku)}`}
-                      className="mt-1.5 block line-clamp-2 font-serif text-sm font-semibold text-stone-900 transition hover:text-amber-800 sm:text-base"
+                      className="mt-1.5 block line-clamp-2 font-serif text-sm font-semibold text-slate-100 transition hover:text-amber-300 sm:text-base"
                     >
                       {title}
                     </Link>
 
                     {metaTags.length > 0 && (
-                      <p className="mt-1 truncate text-[11px] text-stone-500 sm:text-xs">
+                      <p className="mt-1 truncate text-[11px] text-slate-400 sm:text-xs">
                         {metaTags.join(' · ')}
                       </p>
                     )}
 
-                    <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-1 border-t border-stone-100 pt-2 sm:mt-3 sm:pt-2.5">
-                      <span className="text-sm font-bold tracking-tight text-stone-900 sm:text-lg">
+                    <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-1 border-t border-slate-800/90 pt-2 sm:mt-3 sm:pt-2.5">
+                      <span className="text-sm font-bold tracking-tight text-amber-300 sm:text-lg">
                         ₹{Number(product.price || 0).toLocaleString('en-IN')}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-semibold sm:text-xs ${
-                          stock > 0 ? 'text-emerald-700' : 'text-rose-600'
+                          stock > 0 ? 'text-emerald-400' : 'text-rose-400'
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
-                            stock > 0 ? 'bg-emerald-600' : 'bg-rose-500'
+                            stock > 0 ? 'bg-emerald-400' : 'bg-rose-400'
                           }`}
                         />
                         {stock > 0 ? `${stock} in stock` : 'Sold out'}
@@ -567,7 +570,44 @@ export default function Store() {
                   </div>
                 </div>
 
-                
+                {/* Action footer */}
+                <div className="flex items-center gap-2 border-t border-slate-800/90 bg-[#050811]/70 px-2.5 py-2.5 sm:px-3.5">
+                  <button
+                    type="button"
+                    disabled={stock <= 0}
+                    onClick={() => handleAddToCart(product)}
+                    className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      isAdded
+                        ? 'bg-emerald-400 text-slate-950'
+                        : 'bg-amber-400 text-slate-950 shadow-[0_0_16px_rgba(251,191,36,0.16)] hover:bg-amber-300'
+                    }`}
+                  >
+                    {isAdded ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        Added
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="h-3.5 w-3.5" />
+                        Add to Bag
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleShare(product)}
+                    aria-label={`Share ${title}`}
+                    className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-700/80 bg-[#0B1221] text-slate-300 transition hover:border-amber-400/60 hover:text-amber-300"
+                  >
+                    {isShared ? (
+                      <Check className="h-4 w-4 text-emerald-400" />
+                    ) : (
+                      <Share2 className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
               </article>
             );
           })}

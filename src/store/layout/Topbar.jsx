@@ -23,6 +23,7 @@ const CUSTOMER_USER_KEY = 'laxmisri_customer_user';
 
 const TOPBAR_BRAND_STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap');
+
   @keyframes laxmiGoldSweep {
     0%, 15% {
       background-position: 0% 50%;
@@ -53,14 +54,13 @@ const TOPBAR_BRAND_STYLES = `
     line-height: 1;
     background-image: linear-gradient(
       110deg,
-      #7c5210 0%,
-      #d4a63a 22%,
-      #fff3c4 38%,
-      #b98929 52%,
-      #f6e29c 68%,
-      #8b5e14 85%,
-      #fff3c4 95%,
-      #7c5210 100%
+      #b45309 0%,
+      #f59e0b 24%,
+      #fef08a 42%,
+      #fbbf24 60%,
+      #d97706 82%,
+      #fef08a 96%,
+      #b45309 100%
     );
     background-size: 260% 100%;
     background-position: 0% 50%;
@@ -68,9 +68,7 @@ const TOPBAR_BRAND_STYLES = `
     background-clip: text;
     color: transparent;
     animation: laxmiGoldSweep 5.5s ease-in-out infinite;
-    filter:
-      drop-shadow(0 1px 0 rgba(54, 32, 6, 0.85))
-      drop-shadow(0 0 0.6px rgba(42, 24, 4, 0.9));
+    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.18));
   }
 
   .laxmi-brand-subtitle {
@@ -80,11 +78,11 @@ const TOPBAR_BRAND_STYLES = `
     line-height: 1;
     background-image: linear-gradient(
       110deg,
-      #7c5210 0%,
-      #d4a63a 30%,
-      #fff0b8 50%,
-      #b98929 72%,
-      #7c5210 100%
+      #d97706 0%,
+      #fbbf24 35%,
+      #fef9c3 55%,
+      #f59e0b 80%,
+      #d97706 100%
     );
     background-size: 240% 100%;
     background-position: 0% 50%;
@@ -92,7 +90,6 @@ const TOPBAR_BRAND_STYLES = `
     background-clip: text;
     color: transparent;
     animation: laxmiGoldSweep 6.5s ease-in-out 0.6s infinite;
-    filter: drop-shadow(0 0.5px 0 rgba(54, 32, 6, 0.75));
   }
 
   .laxmi-sparkle {
@@ -127,6 +124,7 @@ const TOPBAR_BRAND_STYLES = `
     position: relative;
     overflow: hidden;
   }
+
   .gold-shimmer-bar::after {
     content: '';
     position: absolute;
@@ -135,7 +133,7 @@ const TOPBAR_BRAND_STYLES = `
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(251, 191, 36, 0.45),
+      rgba(254, 240, 138, 0.55),
       transparent
     );
     animation: goldShimmer 3.6s ease-in-out infinite;
@@ -425,12 +423,17 @@ export default function Topbar({
     <>
       <style>{TOPBAR_BRAND_STYLES}</style>
 
-      <header className="sticky top-0 z-30 border-b border-amber-900/15 bg-[#FAF7F2]/95 backdrop-blur-md">
-        <div className="gold-shimmer-bar h-1 w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800" />
+      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#050811]/95 text-slate-100 backdrop-blur-md">
+        <div className="gold-shimmer-bar h-[3px] w-full bg-gradient-to-r from-amber-600/30 via-amber-400 to-amber-600/30" />
 
         {/* Brand Row */}
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-2 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-3.5">
-          <div className="hidden lg:block" />
+          <div className="hidden items-center lg:flex">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-[#0B1221] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              BIS Hallmarked • Begum Bazar
+            </span>
+          </div>
 
           <div className="flex min-w-0 items-center justify-start lg:justify-center">
             <Link
@@ -442,7 +445,7 @@ export default function Topbar({
               <img
                 src="/logo.png"
                 alt="Laxmi Sri Art & Jewellers emblem"
-                className="h-11 w-11 shrink-0 rounded-full border border-amber-600/35 bg-white object-contain p-0.5 shadow-2xs transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14 md:h-[4.5rem] md:w-[4.5rem]"
+                className="h-11 w-11 shrink-0 rounded-full border border-amber-400/40 bg-[#0B1221] object-contain p-0.5 shadow-[0_0_20px_rgba(251,191,36,0.12)] transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14 md:h-[4.25rem] md:w-[4.25rem]"
               />
               <span className="flex min-w-0 flex-col items-center">
                 <span className="laxmi-brand-title text-lg uppercase sm:text-3xl">
@@ -450,9 +453,9 @@ export default function Topbar({
                 </span>
 
                 <span className="mt-1 flex items-center gap-1.5 sm:gap-2">
-                  <span className="h-[1px] w-3 bg-gradient-to-r from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
+                  <span className="h-[1px] w-3 bg-gradient-to-r from-transparent via-amber-400/70 to-amber-500 sm:w-7" />
                   <span
-                    className="laxmi-sparkle text-[8px] text-[#9b6b18] sm:text-[10px]"
+                    className="laxmi-sparkle text-[8px] text-amber-400 sm:text-[10px]"
                     aria-hidden="true"
                   >
                     ✦
@@ -461,25 +464,25 @@ export default function Topbar({
                     ART &amp; JEWELLERS
                   </span>
                   <span
-                    className="laxmi-sparkle text-[8px] text-[#9b6b18] sm:text-[10px]"
+                    className="laxmi-sparkle text-[8px] text-amber-400 sm:text-[10px]"
                     aria-hidden="true"
                   >
                     ✦
                   </span>
-                  <span className="h-[1px] w-3 bg-gradient-to-l from-transparent via-[#b98929] to-[#7c5210] sm:w-7" />
+                  <span className="h-[1px] w-3 bg-gradient-to-l from-transparent via-amber-400/70 to-amber-500 sm:w-7" />
                 </span>
               </span>
             </Link>
           </div>
 
-          {/* Mobile Account Collapse Toggle (no bag button outside) */}
+          {/* Mobile Account Collapse Toggle */}
           <div className="flex shrink-0 items-center lg:hidden">
             <button
               type="button"
               onClick={() => setMobileAccountOpen((v) => !v)}
               aria-expanded={mobileAccountOpen}
               aria-label={mobileAccountOpen ? 'Collapse account menu' : 'Expand account menu'}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-2xs transition hover:border-amber-600"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-700/80 bg-[#0B1221] text-slate-100 transition hover:border-amber-400/70"
             >
               {mobileAccountOpen ? (
                 <X className="h-5 w-5" />
@@ -498,7 +501,7 @@ export default function Topbar({
                   onClick={handleSignOut}
                   disabled={authLoading}
                   title={`Signed in as ${customerUser.email || customerUser.name} — click to sign out`}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-amber-700/30 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0B1221] px-3 py-2 text-xs font-semibold text-slate-100 transition hover:border-amber-400/60 disabled:opacity-60"
                 >
                   {customerUser.avatar ? (
                     <img
@@ -511,17 +514,17 @@ export default function Topbar({
                   <span className="max-w-[140px] truncate">
                     {customerUser.name || 'Customer'}
                   </span>
-                  <LogOut className="h-3.5 w-3.5 text-amber-700" />
+                  <LogOut className="h-3.5 w-3.5 text-amber-400" />
                 </button>
 
                 <button
                   type="button"
                   onClick={onOpenCart}
                   aria-label="Open shopping bag"
-                  className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800"
+                  className="group inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.2)] transition duration-200 hover:bg-amber-300"
                 >
-                  <ShoppingBag className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
-                  <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">
+                  <ShoppingBag className="h-4 w-4 text-slate-950 transition-transform duration-200 group-hover:scale-110" />
+                  <span className="rounded-full bg-slate-950/15 px-1.5 py-0.5 text-[11px] font-extrabold text-slate-950">
                     {totalCount}
                   </span>
                 </button>
@@ -531,9 +534,9 @@ export default function Topbar({
                   onClick={() => navigate('/tickets')}
                   aria-label="View tickets"
                   title="View tickets"
-                  className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-amber-50 shadow-sm transition duration-200 hover:bg-amber-800"
+                  className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-700/80 bg-[#0B1221] px-3.5 py-2 text-sm font-semibold text-amber-300 transition duration-200 hover:border-amber-400/70 hover:bg-[#111B31]"
                 >
-                  <Tickets className="h-4 w-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
+                  <Tickets className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
                 </button>
               </>
             ) : (
@@ -543,7 +546,7 @@ export default function Topbar({
                 disabled={authLoading}
                 aria-label="Sign in with Google"
                 title="Sign in with Google"
-                className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white shadow-2xs transition hover:border-amber-600 disabled:opacity-60"
+                className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-700/80 bg-[#0B1221] transition hover:border-amber-400/70 disabled:opacity-60"
               >
                 <GoogleMark className="h-5 w-5" />
               </button>
@@ -555,7 +558,7 @@ export default function Topbar({
         <div
           className={`${
             mobileAccountOpen ? 'block' : 'hidden'
-          } border-t border-amber-900/10 bg-amber-50/70 px-3 py-2.5 lg:hidden`}
+          } border-t border-slate-800 bg-[#0A101E] px-3 py-2.5 lg:hidden`}
         >
           {isCustomerLoggedIn ? (
             <div className="flex items-center justify-between gap-2">
@@ -564,16 +567,16 @@ export default function Topbar({
                   <img
                     src={customerUser.avatar}
                     alt={customerUser.name || 'Customer'}
-                    className="h-7 w-7 shrink-0 rounded-full border border-amber-700/25 object-cover"
+                    className="h-7 w-7 shrink-0 rounded-full border border-amber-400/35 object-cover"
                     referrerPolicy="no-referrer"
                   />
                 ) : null}
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-amber-950">
+                  <p className="truncate text-xs font-semibold text-slate-100">
                     {customerUser.name || 'Customer'}
                   </p>
                   {customerUser.email && (
-                    <p className="truncate text-[10px] text-amber-900/70">
+                    <p className="truncate text-[10px] text-slate-400">
                       {customerUser.email}
                     </p>
                   )}
@@ -588,10 +591,10 @@ export default function Topbar({
                     onOpenCart();
                   }}
                   aria-label="Open shopping bag"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950"
                 >
-                  <ShoppingBag className="h-3.5 w-3.5 text-amber-300" />
-                  <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  <span className="rounded-full bg-slate-950/15 px-1.5 py-0.5 text-[10px] font-extrabold">
                     {totalCount}
                   </span>
                 </button>
@@ -604,9 +607,9 @@ export default function Topbar({
                   }}
                   aria-label="View tickets"
                   title="View tickets"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-amber-50 shadow-sm"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-[#050811] px-3 py-1.5 text-xs font-semibold text-amber-300"
                 >
-                  <Tickets className="h-3.5 w-3.5 text-amber-300" />
+                  <Tickets className="h-3.5 w-3.5" />
                 </button>
 
                 <button
@@ -614,7 +617,7 @@ export default function Topbar({
                   onClick={handleSignOut}
                   disabled={authLoading}
                   aria-label="Sign out"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-amber-700/25 bg-white text-amber-900"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-700 bg-[#050811] text-slate-300"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -625,7 +628,7 @@ export default function Topbar({
               type="button"
               onClick={handleOpenGoogleModal}
               disabled={authLoading}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 shadow-2xs transition hover:border-amber-600 disabled:opacity-60"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700 bg-[#050811] px-3 py-2 text-xs font-semibold text-slate-100 transition hover:border-amber-400/70 disabled:opacity-60"
             >
               <GoogleMark className="h-4 w-4 shrink-0" />
               <span>
@@ -635,20 +638,20 @@ export default function Topbar({
           )}
         </div>
 
-        {/* Jewellery Type Nav (Always outside collapse) */}
+        {/* Jewellery Type Nav */}
         <nav
           ref={navRef}
           aria-label="Jewellery Types"
-          className="relative z-40 border-t border-amber-900/10 bg-white/95"
+          className="relative z-40 border-t border-slate-800/80 bg-[#080D1A]/95"
         >
           <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center justify-start gap-1.5 overflow-x-auto px-3 py-2 sm:px-6 lg:justify-center">
             <button
               type="button"
               onClick={() => handleSelectTypeFilter('ALL', 'ALL')}
-              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
                 selectedType === 'ALL'
-                  ? 'border-amber-700 bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
-                  : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:text-amber-900'
+                  ? 'border-amber-300 bg-amber-400 text-slate-950 shadow-[0_0_16px_rgba(251,191,36,0.22)]'
+                  : 'border-slate-700/80 bg-[#0E1629] text-slate-300 hover:border-amber-400/60 hover:text-amber-300'
               }`}
             >
               All Jewellery
@@ -668,14 +671,14 @@ export default function Topbar({
                     onClick={(e) => handleToggleTypeMenu(e, type)}
                     className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
                       isActiveType || isOpen
-                        ? 'border-amber-700 bg-amber-50 text-amber-900'
-                        : 'border-stone-200 bg-[#FAF7F2] text-stone-700 hover:border-amber-500/60 hover:bg-amber-50/60 hover:text-amber-900'
+                        ? 'border-amber-400/70 bg-amber-400/15 text-amber-300'
+                        : 'border-slate-700/80 bg-[#0E1629] text-slate-300 hover:border-amber-400/50 hover:text-amber-200'
                     }`}
                   >
                     <span>{type}</span>
                     {safeSubtypes.length > 0 && (
                       <ChevronDown
-                        className={`h-3.5 w-3.5 text-amber-700 transition-transform duration-200 ${
+                        className={`h-3.5 w-3.5 text-amber-400 transition-transform duration-200 ${
                           isOpen ? 'rotate-180' : ''
                         }`}
                       />
@@ -687,31 +690,31 @@ export default function Topbar({
           </div>
         </nav>
 
-        {/* Search & Filters (Always outside collapse) */}
-        <div className="border-t border-amber-900/10 bg-[#FAF7F2]/90">
+        {/* Search & Filters */}
+        <div className="border-t border-slate-800/80 bg-[#050811]/95">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2.5 sm:px-6 lg:flex-row lg:items-center">
             <div className="flex shrink-0 items-center gap-2 lg:w-[290px] xl:w-[320px]">
               <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700/70" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-400/80" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => updateParam('q', e.target.value, '')}
                   placeholder="Search rings, necklaces, SKUs..."
-                  className="w-full rounded-full border border-stone-200 bg-white py-2 pl-9 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                  className="w-full rounded-xl border border-slate-700/80 bg-[#0B1221] py-2 pl-9 pr-3.5 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/20"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen((v) => !v)}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:border-amber-500 lg:hidden"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#0B1221] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400/70 lg:hidden"
                 aria-expanded={mobileFiltersOpen}
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
                 <span>Filters</span>
                 {activeFacetCount > 0 && (
-                  <span className="rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">
                     {activeFacetCount}
                   </span>
                 )}
@@ -727,7 +730,7 @@ export default function Topbar({
                 aria-label="Filter by price"
                 value={priceFilter}
                 onChange={(e) => updateParam('price', e.target.value)}
-                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                className="min-w-[160px] flex-1 rounded-xl border border-slate-700/80 bg-[#0B1221] px-4 py-2 text-xs font-medium text-slate-200 transition focus:border-amber-400 focus:outline-none"
               >
                 <option value="ALL">Price: All</option>
                 <option value="UNDER_1000">Under ₹1,000</option>
@@ -740,7 +743,7 @@ export default function Topbar({
                 aria-label="Filter by color"
                 value={colorFilter}
                 onChange={(e) => updateParam('color', e.target.value)}
-                className="min-w-[180px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                className="min-w-[180px] flex-1 rounded-xl border border-slate-700/80 bg-[#0B1221] px-4 py-2 text-xs font-medium text-slate-200 transition focus:border-amber-400 focus:outline-none"
               >
                 {colorOptions.map((c) => (
                   <option key={c} value={c}>
@@ -753,7 +756,7 @@ export default function Topbar({
                 aria-label="Filter by size"
                 value={sizeFilter}
                 onChange={(e) => updateParam('size', e.target.value)}
-                className="min-w-[160px] flex-1 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition focus:border-amber-600 focus:outline-none"
+                className="min-w-[160px] flex-1 rounded-xl border border-slate-700/80 bg-[#0B1221] px-4 py-2 text-xs font-medium text-slate-200 transition focus:border-amber-400 focus:outline-none"
               >
                 {sizeOptions.map((s) => (
                   <option key={s} value={s}>
@@ -766,7 +769,7 @@ export default function Topbar({
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset
@@ -782,44 +785,44 @@ export default function Topbar({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
             onClick={() => setGoogleModalOpen(false)}
           >
             <div
               role="dialog"
               aria-modal="true"
               aria-labelledby="google-customer-signin-title"
-              className="relative w-full max-w-xs rounded-2xl border border-amber-900/15 bg-[#FAF7F2] p-5 text-center shadow-2xl"
+              className="relative w-full max-w-xs rounded-2xl border border-slate-700/90 bg-[#0B1221] p-5 text-center text-slate-100 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setGoogleModalOpen(false)}
                 aria-label="Close sign-in modal"
-                className="absolute right-3 top-3 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-900"
+                className="absolute right-3 top-3 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
               >
                 <X className="h-4 w-4" />
               </button>
 
               <p
                 id="google-customer-signin-title"
-                className="text-sm font-semibold text-stone-900"
+                className="text-sm font-semibold text-slate-100"
               >
                 Customer Sign In
               </p>
-              <p className="mt-1 text-xs text-stone-600">
+              <p className="mt-1 text-xs text-slate-400">
                 Continue with Google to access your shopping bag.
               </p>
 
               <div className="mt-4 flex min-h-[44px] items-center justify-center">
                 {authLoading ? (
-                  <span className="text-xs font-medium text-amber-900">
+                  <span className="text-xs font-medium text-amber-400">
                     Verifying sign-in...
                   </span>
                 ) : (
                   <GoogleLogin
                     useOneTap={false}
-                    theme="outline"
+                    theme="filled_black"
                     size="large"
                     text="continue_with"
                     shape="rectangular"
@@ -846,7 +849,7 @@ export default function Topbar({
           <div
             ref={menuRef}
             style={{ top: `${menuPos.top}px`, left: `${menuPos.left}px` }}
-            className="fixed z-[9999] w-60 rounded-xl border border-amber-900/15 bg-white p-1.5 shadow-2xl"
+            className="fixed z-[9999] w-60 rounded-xl border border-slate-700/90 bg-[#0B1221] p-1.5 text-slate-100 shadow-2xl"
           >
             <button
               type="button"
@@ -855,14 +858,14 @@ export default function Topbar({
                 String(selectedType).toLowerCase() ===
                   String(activeDropdownGroup.type).toLowerCase() &&
                 selectedSubType === 'ALL'
-                  ? 'bg-amber-700 text-white'
-                  : 'text-amber-900 hover:bg-amber-50'
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'text-amber-300 hover:bg-slate-800/80'
               }`}
             >
               All {activeDropdownGroup.type}
             </button>
 
-            <div className="my-1 border-t border-stone-100" />
+            <div className="my-1 border-t border-slate-800" />
 
             <ul className="max-h-64 space-y-0.5 overflow-y-auto">
               {dropdownSubtypes.map((sub) => {
@@ -880,8 +883,8 @@ export default function Topbar({
                       }
                       className={`w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-medium transition ${
                         isActiveSub
-                          ? 'bg-amber-100 font-semibold text-amber-950'
-                          : 'text-stone-700 hover:bg-[#FAF7F2] hover:text-amber-900'
+                          ? 'bg-amber-400/15 font-semibold text-amber-300'
+                          : 'text-slate-300 hover:bg-slate-800/70 hover:text-amber-200'
                       }`}
                     >
                       {sub}
