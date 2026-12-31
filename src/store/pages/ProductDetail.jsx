@@ -9,7 +9,6 @@ import {
   ExternalLink,
   FolderOpen,
   Gem,
-  Play,
   RotateCcw,
   Share2,
   ShoppingBag,
@@ -761,7 +760,11 @@ export default function ProductDetail() {
                           : 'border-stone-700 opacity-80 hover:opacity-100'
                       }`}
                     >
-                      <Play className="h-4 w-4 fill-amber-400 text-amber-400" />
+                      <img
+                        src="/logo.png"
+                        alt="Laxmi Sri Art & Jewellers"
+                        className="h-7 w-7 rounded-full border border-amber-400/50 bg-white object-contain p-0.5 sm:h-8 sm:w-8"
+                      />
                       <span className="line-clamp-1 text-[10px] font-semibold">
                         {item.shortLabel}
                       </span>
@@ -978,8 +981,6 @@ export default function ProductDetail() {
                 {copied ? 'Copied' : 'Share'}
               </button>
             </div>
-
-           
 
             {marketLinks.length > 0 && (
               <div className="pt-2">

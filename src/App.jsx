@@ -24,11 +24,11 @@ function renderAppRoutes() {
         <AuthProvider>
           <CartProvider>
             <Routes>
-              <Route path="/" element={<Navigate to="/store" replace />} />
+              {/* <Route path="/" element={<Navigate to="/store" replace />} /> */}
 
               {/* Public customer storefront with StoreLayout */}
               <Route element={<StoreLayout />}>
-                <Route path="/store" element={<Store />} />
+                <Route path="/" element={<Store />} />
                 <Route path="/product/:sku" element={<ProductDetail />} />
               </Route>
 
